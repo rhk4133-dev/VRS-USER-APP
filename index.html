@@ -11,272 +11,250 @@
 <style>
 :root{
   --blue:#0866df;
-  --green:#16a34a;
-  --orange:#f97316;
-  --ink:#172033;
+  --green:#15965a;
+  --orange:#f07816;
+  --ink:#101828;
   --muted:#687386;
-  --line:#e5e9f0;
-  --bg:#f5f7fb;
+  --line:#e5e8ed;
+  --bg:#fff;
 }
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  color:var(--ink);
-  background:var(--bg);
-  -webkit-tap-highlight-color:transparent;
-}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
 header{
-  height:54px;
-  background:#fff;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  padding:0 16px;
-  position:relative;
-  z-index:10;
+  height:55px;background:#fff;display:flex;align-items:center;
+  padding:0 16px;border-bottom:1px solid #f0f1f3;
+  position:relative;z-index:5
 }
-.brand{font-size:20px;font-weight:850;letter-spacing:.4px}
-main{max-width:650px;margin:auto;padding:12px}
-.search-card{
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:15px;
-  padding:12px;
-  box-shadow:0 2px 8px #17203308;
+.brand{font-size:20px;font-weight:850;letter-spacing:.5px}
+.page{display:none;min-height:calc(100vh - 55px)}
+.page.active{display:block}
+
+/* SCREEN 1: SEARCH */
+.search-wrap{max-width:650px;margin:auto}
+.search-top{
+  padding:14px 16px 13px;
+  border-bottom:1px solid var(--line)
 }
-.journey-fields{position:relative}
+.journey-box{position:relative}
 .journey-row{
-  display:flex;
-  align-items:center;
-  min-height:48px;
-  position:relative;
+  display:flex;align-items:center;min-height:55px;position:relative
 }
-.dot-area{
-  width:27px;
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  align-self:stretch;
-  position:relative;
-  z-index:2;
+.dot-column{
+  width:30px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;align-self:stretch;position:relative;z-index:2
 }
 .dot{
-  width:10px;height:10px;border-radius:50%;
-  border:2px solid white;
-  box-shadow:0 0 0 1px currentColor;
+  width:11px;height:11px;border-radius:50%;
+  box-shadow:0 0 0 3px #fff
 }
-.dot.start{background:var(--green);color:var(--green)}
-.dot.end{background:var(--orange);color:var(--orange)}
-.journey-fields:before{
-  content:"";
-  position:absolute;
-  left:12px;
-  top:24px;
-  height:48px;
-  border-left:2px dotted #aab4c3;
-  z-index:1;
+.dot.green{background:var(--green)}
+.dot.orange{background:var(--orange)}
+.journey-box:before{
+  content:"";position:absolute;left:14px;top:28px;height:55px;
+  border-left:2px dashed #cbd2db;z-index:1
 }
-.journey-row input{
-  flex:1;
-  width:100%;
-  height:43px;
-  border:0;
-  outline:0;
-  background:transparent;
-  font-size:14px;
-  color:var(--ink);
-  padding:0 8px;
+.journey-input{
+  width:100%;height:47px;border:1px solid #e9edf2;
+  border-radius:10px;background:#f7f9fc;padding:0 12px;
+  outline:none;font-size:14px;color:var(--ink)
 }
-.journey-row input::placeholder{color:#8a94a5}
-.row-divider{height:1px;background:#edf0f4;margin-left:27px}
+.journey-input:focus{border:2px solid #28547c;background:#fff}
+.journey-input::placeholder{color:#7b8492}
+.destination-row .journey-input{background:#fff}
+.plus-btn{
+  width:35px;height:40px;border:0;background:transparent;
+  font-size:25px;color:#111
+}
+.suggestion-box{
+  display:none;margin:4px 0 5px 30px;
+  border:1px solid var(--line);border-radius:10px;
+  background:#fff;overflow:hidden;box-shadow:0 4px 14px #0000000d
+}
+.suggestion-item{
+  display:block;width:100%;text-align:left;background:#fff;
+  border:0;border-bottom:1px solid #f0f1f3;padding:12px;
+  font-size:13px;color:#182333
+}
+.suggestion-item:last-child{border-bottom:0}
+.suggestion-item:active{background:#f0f5ff}
+.suggestion-icon{color:#788493;margin-right:9px}
+.search-actions{display:flex;align-items:center;gap:10px;margin:11px 0 0 30px}
+.map-choice{
+  border:1px solid #d9dfe7;border-radius:25px;background:#fff;
+  padding:9px 17px;font-size:13px;font-weight:650;color:#1b2432
+}
 .search-btn{
-  width:100%;
-  height:43px;
-  border:0;
-  border-radius:11px;
-  background:var(--blue);
-  color:#fff;
-  font-size:14px;
-  font-weight:750;
-  margin-top:10px;
+  margin-left:auto;min-width:125px;height:42px;border:0;
+  border-radius:10px;background:var(--blue);color:white;
+  font-size:13px;font-weight:750;padding:0 17px
 }
-.search-btn:active{transform:scale(.99)}
-.status{
-  font-size:12px;
-  color:var(--muted);
-  margin:9px 2px 0;
-  min-height:16px;
+.search-btn:disabled{opacity:.55}
+.search-status{font-size:11px;color:var(--muted);margin:9px 0 0 30px;min-height:14px}
+.recent-heading{
+  font-size:14px;font-weight:800;padding:16px 16px 5px
 }
-.section-title{
-  font-size:14px;
-  font-weight:800;
-  margin:16px 2px 9px;
-}
-.recent-list{display:flex;flex-wrap:wrap;gap:7px}
+.recent-list{padding:0 16px}
 .recent-item{
-  border:1px solid var(--line);
-  background:#fff;
-  border-radius:9px;
-  padding:9px 11px;
-  font-size:12px;
-  color:#354052;
+  display:flex;align-items:center;gap:12px;
+  width:100%;min-height:62px;padding:9px 2px;
+  background:#fff;border:0;border-bottom:1px dashed #d5d9df;
+  text-align:left
 }
-.filters{display:flex;gap:7px;overflow-x:auto;padding:1px 0 5px}
-.filter{
-  border:1px solid var(--line);
-  background:#fff;
-  border-radius:20px;
-  padding:8px 15px;
-  font-size:12px;
-  font-weight:700;
-  white-space:nowrap;
-  color:#465166;
+.recent-symbol{font-size:21px;color:#747e8b;flex-shrink:0}
+.recent-text{min-width:0;flex:1}
+.recent-title{
+  font-size:14px;font-weight:700;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis
 }
-.filter.active{background:#eaf2ff;border-color:#9bc1ff;color:#0759c7}
-.filter[data-filter="Empty"].active{background:#eaf8ef;border-color:#8ed6a5;color:#16803a}
-.filter[data-filter="Standing"].active{background:#fff5e9;border-color:#ffc58a;color:#bd5a00}
-.filter[data-filter="Full"].active{background:#fff0f0;border-color:#ffaaaa;color:#c62828}
+.recent-subtitle{
+  color:#687386;font-size:12px;margin-top:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.no-recent{font-size:12px;color:#8a93a1;padding:12px 0}
 
-#mapSection{
-  display:none;
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:14px;
-  overflow:hidden;
-  margin-top:12px;
+/* SCREEN 2: BUS RESULTS */
+#resultsPage{background:#f5f6f8}
+.results-topbar{
+  height:48px;background:white;display:flex;align-items:center;
+  justify-content:space-between;padding:0 13px;
+  border-bottom:1px solid var(--line)
 }
-#mapTop{
-  height:43px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 11px;
-  border-bottom:1px solid var(--line);
+.back-btn{
+  border:0;background:transparent;font-size:22px;padding:5px 8px 5px 0
 }
-.map-heading{font-size:13px;font-weight:800}
-.map-toggle{
-  border:1px solid #dce3ed;
-  background:#fff;
-  border-radius:8px;
-  padding:7px 10px;
-  font-size:11px;
-  font-weight:700;
+.journey-summary{
+  flex:1;min-width:0;margin-left:7px;font-size:12px;
+  font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
-#map{
-  width:100%;
-  height:300px;
-  background:#e9eef3;
+.edit-journey{
+  border:0;background:#f0f4fa;color:#24558a;
+  padding:7px 10px;border-radius:8px;font-size:11px;font-weight:700
 }
-#mapSection.fullscreen{
-  position:fixed;
-  inset:0;
-  z-index:1000;
-  margin:0;
-  border:0;
-  border-radius:0;
-  display:flex;
-  flex-direction:column;
+.map-section{
+  height:300px;position:relative;background:#e7edf2;
+  overflow:hidden
 }
-#mapSection.fullscreen #map{height:auto;flex:1}
-#mapSection.fullscreen #mapTop{height:52px;flex-shrink:0}
-#mapSection.fullscreen #mapBottom{display:none}
-#mapBottom{
-  padding:8px 11px;
-  font-size:11px;
-  color:var(--muted);
+#map{height:100%;width:100%;background:#e7edf2}
+.map-controls{
+  position:absolute;z-index:500;top:10px;right:10px;
+  display:flex;flex-direction:column;gap:7px
 }
-#results{display:flex;flex-direction:column;gap:9px;margin-top:9px}
+.map-control{
+  border:0;background:#fff;border-radius:9px;padding:9px 11px;
+  box-shadow:0 2px 8px #0002;font-size:12px;font-weight:750
+}
+.map-status{
+  position:absolute;z-index:450;left:10px;bottom:10px;
+  background:#fff;border-radius:8px;padding:7px 9px;
+  box-shadow:0 2px 7px #0002;font-size:10px;color:#485467
+}
+.map-section.full-map{
+  position:fixed;inset:0;height:100dvh;z-index:2000
+}
+.map-section.full-map .map-controls{top:15px;right:12px}
+.map-section.full-map .map-status{bottom:15px}
+.map-section.full-map .map-back{
+  display:block
+}
+.map-back{
+  display:none;position:absolute;top:14px;left:12px;z-index:600;
+  background:#fff;border:0;border-radius:50%;width:40px;height:40px;
+  font-size:22px;box-shadow:0 2px 8px #0002
+}
+.bus-panel{background:#fff;border-radius:18px 18px 0 0;margin-top:-1px;position:relative;z-index:2;min-height:300px}
+.panel-handle{width:38px;height:4px;background:#dce1e7;border-radius:5px;margin:8px auto 10px}
+.filter-row{display:flex;gap:8px;overflow-x:auto;padding:0 13px 12px;border-bottom:1px solid #edf0f3}
+.filter-row::-webkit-scrollbar{display:none}
+.filter{
+  white-space:nowrap;border:1px solid #dce1e7;border-radius:22px;
+  padding:8px 15px;background:#fff;color:#192231;font-size:12px
+}
+.filter.active{border:2px solid #24547d;padding:7px 14px;font-weight:750}
+.filter.active[data-filter="Empty"]{border-color:#15965a;color:#15965a}
+.filter.active[data-filter="Standing"]{border-color:#d97706;color:#b45b00}
+.filter.active[data-filter="Full"]{border-color:#d33;color:#c22}
+.bus-list{padding:9px 12px 20px}
 .bus-card{
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:13px;
-  padding:11px;
+  background:#fff;border:1px solid #e5e9ef;border-radius:13px;
+  padding:12px;margin-bottom:9px;box-shadow:0 2px 7px #00000008
 }
-.bus-card.selected{border:1.5px solid var(--blue)}
-.bus-main{display:flex;align-items:center;gap:10px}
-.bus-thumb{
-  width:65px;height:48px;flex-shrink:0;
+.bus-card.selected{border:1.5px solid #24547d}
+.bus-card-main{display:flex;align-items:center;gap:11px}
+.bus-image{
+  width:66px;height:53px;border-radius:9px;
   display:flex;align-items:center;justify-content:center;
-  background:#edf4ff;border-radius:10px;
+  background:#f0f5fa;flex-shrink:0
 }
-.bus-thumb .mini-bus{font-size:35px;filter:drop-shadow(2px 3px 2px #0003)}
-.bus-info{flex:1;min-width:0}
-.bus-name{font-size:13px;font-weight:800}
-.bus-route{font-size:11px;color:var(--muted);margin-top:4px}
-.eta{font-size:17px;font-weight:850;color:var(--green);text-align:right}
-.eta-label{font-size:10px;color:var(--muted);text-align:right;margin-top:2px}
-.bus-meta{
+.bus-emoji{font-size:38px;filter:drop-shadow(2px 3px 2px #0003)}
+.bus-details{flex:1;min-width:0}
+.bus-title{font-size:14px;font-weight:800}
+.bus-route{font-size:11px;color:#657184;margin-top:4px}
+.bus-eta{text-align:right;min-width:75px}
+.eta-value{font-size:17px;font-weight:850;color:#16834b}
+.eta-caption{font-size:10px;color:#687386;margin-top:3px}
+.bus-bottom{
   display:flex;align-items:center;justify-content:space-between;
-  margin-top:10px;padding-top:8px;border-top:1px solid #eff1f5;
-  font-size:11px;color:#586477;
+  border-top:1px solid #eff1f4;margin-top:10px;padding-top:9px;
+  font-size:11px;color:#606c7c
 }
 .condition{font-weight:800}
-.condition.Empty{color:#16803a}
-.condition.Standing{color:#bd5a00}
-.condition.Full{color:#c62828}
-.bus-action{
-  border:0;background:#edf4ff;color:#0759c7;
-  border-radius:8px;padding:7px 10px;font-size:11px;font-weight:750;
+.condition.Empty{color:#15965a}
+.condition.Standing{color:#bd6500}
+.condition.Full{color:#c22}
+.show-map-btn{
+  border:0;border-radius:8px;background:#edf4ff;color:#0759c7;
+  padding:7px 10px;font-size:11px;font-weight:750
 }
 .empty-state{
-  background:#fff;border:1px solid var(--line);border-radius:12px;
-  padding:18px;text-align:center;color:var(--muted);font-size:12px;
+  padding:27px 15px;text-align:center;color:#667085;
+  font-size:13px;line-height:1.6
 }
-#bmtcFrame{position:absolute;width:1px;height:1px;left:-9999px;border:0}
+.empty-icon{font-size:32px;margin-bottom:8px}
+.hidden{display:none!important}
 
-/* 3D-style bus map marker */
-.bus-marker-wrap{
-  width:54px;height:54px;
-  display:flex;align-items:center;justify-content:center;
-  overflow:visible;
+/* CSS 3D-style bus marker */
+.bus-marker{
+  width:62px;height:62px;position:relative;
+  display:flex;align-items:center;justify-content:center
 }
-.bus-3d{
-  width:43px;height:27px;
-  position:relative;
-  transform:rotate(var(--heading,0deg));
-  transform-style:preserve-3d;
-  filter:drop-shadow(3px 5px 3px #0006);
-}
-.bus-3d .body{
-  position:absolute;left:5px;top:3px;
-  width:33px;height:20px;
-  border-radius:7px 7px 4px 4px;
-  background:linear-gradient(145deg,#ffdb37 0%,#ffc400 48%,#e49b00 100%);
-  border:1px solid #b77a00;
-  transform:skewY(-7deg);
-}
-.bus-3d .roof{
-  position:absolute;left:9px;top:0;
-  width:25px;height:7px;
-  background:linear-gradient(#fff5a7,#e5a900);
-  border-radius:5px 5px 1px 1px;
-  border:1px solid #bd8500;
-}
-.bus-3d .windows{
-  position:absolute;left:10px;top:7px;
-  width:24px;height:7px;
-  background:linear-gradient(90deg,#193e5d,#a8d9ef,#193e5d);
-  border-radius:2px;
-}
-.bus-3d .front{
-  position:absolute;right:2px;top:9px;
-  width:7px;height:11px;
-  background:linear-gradient(90deg,#f7b600,#ffe87b);
-  border-radius:2px;
-  border:1px solid #a87800;
-}
-.bus-3d .wheel{
-  position:absolute;bottom:0;width:7px;height:7px;
-  background:#20252c;border:1px solid #777;border-radius:50%;
-}
-.bus-3d .w1{left:9px}.bus-3d .w2{right:7px}
 .bus-marker-label{
-  position:absolute;top:-9px;left:50%;transform:translateX(-50%);
-  background:#0759c7;color:white;border-radius:7px;
-  padding:2px 5px;font-size:9px;font-weight:800;white-space:nowrap;
+  position:absolute;top:-4px;left:50%;transform:translateX(-50%);
+  background:#0759c7;color:#fff;border-radius:6px;
+  padding:2px 5px;font-size:9px;font-weight:800;white-space:nowrap
 }
+.bus-model{
+  width:43px;height:28px;position:relative;
+  transform:rotate(var(--angle,0deg));
+  filter:drop-shadow(3px 5px 3px #0006)
+}
+.bus-roof{
+  position:absolute;left:8px;top:0;width:27px;height:8px;
+  border-radius:6px 6px 2px 2px;background:linear-gradient(#fff7b4,#e9b500);
+  border:1px solid #bd8500
+}
+.bus-body{
+  position:absolute;left:4px;top:5px;width:36px;height:21px;
+  border-radius:6px 7px 4px 4px;
+  background:linear-gradient(145deg,#ffe65b,#f3bd00 65%,#c98900);
+  border:1px solid #aa7800;transform:skewY(-5deg)
+}
+.bus-windows{
+  position:absolute;left:9px;top:8px;width:25px;height:8px;
+  background:linear-gradient(90deg,#163d5a,#b7e3f5,#193c58);
+  border-radius:2px
+}
+.bus-front{
+  position:absolute;right:2px;top:11px;width:7px;height:12px;
+  background:linear-gradient(90deg,#e6a300,#fff1a2);
+  border:1px solid #a87800;border-radius:2px
+}
+.bus-wheel{
+  position:absolute;bottom:0;width:8px;height:8px;
+  border-radius:50%;background:#20242a;border:1px solid #777
+}
+.bus-wheel.one{left:8px}.bus-wheel.two{right:6px}
 .leaflet-control-attribution{font-size:8px!important}
 </style>
 </head>
@@ -284,546 +262,936 @@ main{max-width:650px;margin:auto;padding:12px}
 <body>
 <header><div class="brand">VRS</div></header>
 
-<main id="mainContent">
-  <section class="search-card">
-    <div class="journey-fields">
-      <div class="journey-row">
-        <div class="dot-area"><span class="dot start"></span></div>
-        <input id="startInput" type="text" placeholder="Starting point" autocomplete="off">
-      </div>
-      <div class="row-divider"></div>
-      <div class="journey-row">
-        <div class="dot-area"><span class="dot end"></span></div>
-        <input id="endInput" type="text" placeholder="Destination" autocomplete="off">
-      </div>
-    </div>
-    <button class="search-btn" id="searchBtn" onclick="searchBuses()">Search Buses</button>
-    <div class="status" id="searchStatus">Enter your starting point and destination</div>
-  </section>
+<!-- SCREEN 1 -->
+<section id="searchPage" class="page active">
+  <div class="search-wrap">
+    <div class="search-top">
+      <div class="journey-box">
+        <div class="journey-row">
+          <div class="dot-column"><span class="dot green"></span></div>
+          <input id="startInput" class="journey-input"
+            placeholder="Starting point" autocomplete="off">
+          <button class="plus-btn" type="button" aria-label="Add">＋</button>
+        </div>
+        <div id="startSuggestions" class="suggestion-box"></div>
 
-  <div id="mapSection">
-    <div id="mapTop">
-      <span class="map-heading">Live Bus Map</span>
-      <button class="map-toggle" id="mapToggle" onclick="toggleMapView()">Full Map ⛶</button>
+        <div class="journey-row destination-row">
+          <div class="dot-column"><span class="dot orange"></span></div>
+          <input id="endInput" class="journey-input"
+            placeholder="Drop location" autocomplete="off">
+        </div>
+        <div id="endSuggestions" class="suggestion-box"></div>
+      </div>
+
+      <div class="search-actions">
+        <button class="map-choice" type="button" onclick="openSearchMap()">📍 Map</button>
+        <button class="search-btn" id="searchBtn" type="button" onclick="searchBuses()">Search Buses</button>
+      </div>
+      <div class="search-status" id="searchStatus">Enter your starting point and destination</div>
     </div>
-    <div id="map"></div>
-    <div id="mapBottom">Bus position updates when the driver shares GPS location.</div>
+
+    <div class="recent-heading">Recent searches</div>
+    <div class="recent-list" id="recentList">
+      <div class="no-recent">Your recent journeys will appear here.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 2 -->
+<section id="resultsPage" class="page">
+  <div class="results-topbar">
+    <button class="back-btn" onclick="backToSearch()" aria-label="Back">←</button>
+    <div class="journey-summary" id="journeySummary"></div>
+    <button class="edit-journey" onclick="backToSearch()">Edit</button>
   </div>
 
-  <div id="filterSection" style="display:none">
-    <div class="section-title">Bus condition</div>
-    <div class="filters">
+  <div class="map-section" id="mapSection">
+    <div id="map"></div>
+    <button class="map-back" onclick="toggleMapView()">←</button>
+    <div class="map-controls">
+      <button class="map-control" id="mapToggle" onclick="toggleMapView()">Full Map ⛶</button>
+      <button class="map-control" onclick="recenterMap()">◎ My Buses</button>
+    </div>
+    <div class="map-status" id="mapStatus">Waiting for live bus location</div>
+  </div>
+
+  <div class="bus-panel">
+    <div class="panel-handle"></div>
+    <div class="filter-row">
       <button class="filter active" data-filter="All" onclick="setFilter('All')">All</button>
       <button class="filter" data-filter="Empty" onclick="setFilter('Empty')">Empty</button>
       <button class="filter" data-filter="Standing" onclick="setFilter('Standing')">Standing</button>
       <button class="filter" data-filter="Full" onclick="setFilter('Full')">Full</button>
     </div>
+    <div class="bus-list" id="busList"></div>
   </div>
+</section>
 
-  <div id="resultsSection" style="display:none">
-    <div class="section-title">Available VRS buses</div>
-    <div id="results"></div>
-  </div>
-
-  <div id="recentSection">
-    <div class="section-title">Recent searches</div>
-    <div class="recent-list" id="recentList"></div>
-  </div>
-</main>
-
-<iframe id="bmtcFrame" src="bmtc.html" title="BMTC data engine"></iframe>
+<iframe id="bmtcFrame" src="bmtc.html"
+  title="BMTC data engine"
+  style="position:absolute;width:1px;height:1px;left:-9999px;border:0"></iframe>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, onSnapshot
+  getFirestore,collection,onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDSgbo8Cr50r_7_tPIy0O9D9v6_CxIcQiE",
-  authDomain: "github-321ee.firebaseapp.com",
-  projectId: "github-321ee",
-  storageBucket: "github-321ee.firebasestorage.app",
-  messagingSenderId: "38031092291",
-  appId: "1:38031092291:web:80aa166a3e43b593f042f6"
+const firebaseConfig={
+  apiKey:"AIzaSyDSgbo8Cr50r_7_tPIy0O9D9v6_CxIcQiE",
+  authDomain:"github-321ee.firebaseapp.com",
+  projectId:"github-321ee",
+  storageBucket:"github-321ee.firebasestorage.app",
+  messagingSenderId:"38031092291",
+  appId:"1:38031092291:web:80aa166a3e43b593f042f6"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
 
-let map = null;
-let busMarkers = {};
-let routeLine = null;
-let startMarker = null;
-let endMarker = null;
-let allTrips = [];
-let matchingTrips = [];
-let selectedFilter = "All";
-let selectedStart = "";
-let selectedEnd = "";
-let searchRequestId = 0;
-let bmtcReady = false;
-let searchValidated = false;
-let mapStarted = false;
+const $=id=>document.getElementById(id);
+const clean=value=>String(value||"").trim().toLowerCase().replace(/\s+/g," ");
 
-const $ = id => document.getElementById(id);
+let map=null;
+let mapReady=false;
+let busMarkers={};
+let routeLine=null;
+let startMarker=null;
+let endMarker=null;
 
-function setStatus(message) {
-  $("searchStatus").textContent = message;
+let allTrips=[];
+let matchingTrips=[];
+let selectedFilter="All";
+let selectedStart="";
+let selectedEnd="";
+let searchRequestId=0;
+let suggestionRequestId=0;
+let activeSuggestionInput=null;
+let searchValidated=false;
+let lastFocusedTrip=null;
+
+let suggestionTimer=null;
+
+function status(message){
+  $("searchStatus").textContent=message;
 }
 
-function clean(value) {
-  return String(value || "").trim().toLowerCase().replace(/\s+/g," ");
+/* ---------- SCREEN SWITCHING ---------- */
+
+function showPage(name){
+  $("searchPage").classList.toggle("active",name==="search");
+  $("resultsPage").classList.toggle("active",name==="results");
+  window.scrollTo(0,0);
 }
 
-function getTripStops(trip) {
-  if (!Array.isArray(trip.stops)) return [];
-  return trip.stops.map(stop => {
-    if (typeof stop === "string") return {name:stop};
-    return {
-      name: stop.name || stop.stopName || stop.stop_name || "",
-      lat: Number(stop.lat ?? stop.latitude),
-      lon: Number(stop.lon ?? stop.lng ?? stop.longitude)
+window.backToSearch=function(){
+  $("mapSection").classList.remove("full-map");
+  document.body.style.overflow="";
+  $("mapToggle").textContent="Full Map ⛶";
+  showPage("search");
+};
+
+window.openSearchMap=function(){
+  status("Search for buses first to see their live locations on the map.");
+};
+
+/* ---------- BMTC AUTOCOMPLETE ---------- */
+
+function requestSuggestions(input,box){
+
+  const query=input.value.trim();
+  activeSuggestionInput=input;
+
+  clearTimeout(suggestionTimer);
+  box.innerHTML="";
+  box.style.display="none";
+
+  if(query.length<2)return;
+
+  suggestionTimer=setTimeout(()=>{
+
+    const frame=$("bmtcFrame");
+    if(!frame.contentWindow)return;
+
+    const id=++suggestionRequestId;
+
+    frame.contentWindow.postMessage({
+      type:"VRS_BMTC_SUGGEST",
+      requestId:id,
+      query:query
+    },location.origin);
+
+    box.dataset.requestId=String(id);
+
+  },180);
+}
+
+function displaySuggestions(data){
+
+  const box=activeSuggestionInput=== $("startInput")
+    ?$("startSuggestions"):$("endSuggestions");
+
+  if(!activeSuggestionInput)return;
+
+  if(String(data.requestId)!==box.dataset.requestId)return;
+
+  box.innerHTML="";
+
+  const suggestions=Array.isArray(data.suggestions)
+    ?data.suggestions:[];
+
+  if(!suggestions.length){
+    box.style.display="none";
+    return;
+  }
+
+  suggestions.forEach(item=>{
+
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="suggestion-item";
+    button.innerHTML='<span class="suggestion-icon">⌖</span>';
+
+    const name=document.createElement("span");
+    name.textContent=item.name;
+    button.appendChild(name);
+
+    button.addEventListener("click",()=>{
+      activeSuggestionInput.value=item.name;
+      box.style.display="none";
+      box.innerHTML="";
+
+      if(activeSuggestionInput===$("startInput")){
+        $("endInput").focus();
+      }else{
+        activeSuggestionInput.blur();
+      }
+    });
+
+    box.appendChild(button);
+  });
+
+  box.style.display="block";
+}
+
+function hideSuggestions(){
+  $("startSuggestions").style.display="none";
+  $("endSuggestions").style.display="none";
+}
+
+$("startInput").addEventListener("input",()=>{
+  requestSuggestions($("startInput"),$("startSuggestions"));
+});
+
+$("endInput").addEventListener("input",()=>{
+  requestSuggestions($("endInput"),$("endSuggestions"));
+});
+
+document.addEventListener("click",event=>{
+  if(!event.target.closest(".journey-box")){
+    hideSuggestions();
+  }
+});
+
+$("startInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    $("endInput").focus();
+  }
+});
+
+$("endInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    searchBuses();
+  }
+});
+
+/* ---------- RECENT SEARCHES ---------- */
+
+function getRecent(){
+  try{
+    return JSON.parse(localStorage.getItem("vrsRecentSearches")||"[]");
+  }catch(e){
+    return [];
+  }
+}
+
+function saveRecent(){
+
+  let recent=getRecent();
+
+  recent=recent.filter(item=>
+    clean(item.start)!==clean(selectedStart)||
+    clean(item.end)!==clean(selectedEnd)
+  );
+
+  recent.unshift({
+    start:selectedStart,
+    end:selectedEnd
+  });
+
+  localStorage.setItem(
+    "vrsRecentSearches",
+    JSON.stringify(recent.slice(0,8))
+  );
+
+  renderRecent();
+}
+
+function renderRecent(){
+
+  const list=$("recentList");
+  const recent=getRecent();
+
+  list.innerHTML="";
+
+  if(!recent.length){
+    list.innerHTML='<div class="no-recent">Your recent journeys will appear here.</div>';
+    return;
+  }
+
+  recent.forEach(item=>{
+
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="recent-item";
+
+    const symbol=document.createElement("span");
+    symbol.className="recent-symbol";
+    symbol.textContent="◷";
+
+    const text=document.createElement("span");
+    text.className="recent-text";
+
+    const title=document.createElement("div");
+    title.className="recent-title";
+    title.textContent=item.end;
+
+    const subtitle=document.createElement("div");
+    subtitle.className="recent-subtitle";
+    subtitle.textContent=item.start;
+
+    text.append(title,subtitle);
+    button.append(symbol,text);
+
+    button.addEventListener("click",()=>{
+      $("startInput").value=item.start;
+      $("endInput").value=item.end;
+      status("Journey selected. Press Search Buses.");
+    });
+
+    list.appendChild(button);
+  });
+}
+
+/* ---------- TRIP DATA ---------- */
+
+function getTripStops(trip){
+
+  if(!Array.isArray(trip.stops))return [];
+
+  return trip.stops.map(stop=>{
+
+    if(typeof stop==="string"){
+      return {name:stop,lat:NaN,lon:NaN};
+    }
+
+    return{
+      name:stop.name||stop.stopName||stop.stop_name||"",
+      lat:Number(stop.lat??stop.latitude),
+      lon:Number(stop.lon??stop.lng??stop.longitude)
     };
   });
 }
 
-function conditionOf(trip) {
-  let value = trip.busCondition || trip.condition || "Not reported";
-  value = String(value).toLowerCase();
+function getCondition(trip){
 
-  if (value.includes("empty")) return "Empty";
-  if (value.includes("standing")) return "Standing";
-  if (value.includes("full")) return "Full";
+  const value=String(
+    trip.busCondition||trip.condition||""
+  ).toLowerCase();
+
+  if(value.includes("empty"))return "Empty";
+  if(value.includes("standing"))return "Standing";
+  if(value.includes("full"))return "Full";
+
   return "Not reported";
 }
 
-function tripMatchesJourney(trip) {
-  if (trip.tripStatus !== "active") return false;
+function getJourneyIndexes(trip){
 
-  const stops = getTripStops(trip);
-  const startIndex = stops.findIndex(s => clean(s.name) === clean(selectedStart));
-  const endIndex = stops.findIndex(s => clean(s.name) === clean(selectedEnd));
+  const stops=getTripStops(trip);
 
-  return startIndex >= 0 && endIndex > startIndex;
+  const from=stops.findIndex(
+    stop=>clean(stop.name)===clean(selectedStart)
+  );
+
+  const to=stops.findIndex(
+    (stop,index)=>index>from&&clean(stop.name)===clean(selectedEnd)
+  );
+
+  return {stops,from,to};
 }
 
-function distanceKm(lat1, lon1, lat2, lon2) {
-  const rad = n => n * Math.PI / 180;
-  const dLat = rad(lat2-lat1);
-  const dLon = rad(lon2-lon1);
-  const a = Math.sin(dLat/2)**2 +
-    Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+function matchesJourney(trip){
+
+  if(String(trip.tripStatus||"").toLowerCase()!=="active"){
+    return false;
+  }
+
+  const indexes=getJourneyIndexes(trip);
+
+  return indexes.from>=0&&indexes.to>indexes.from;
 }
 
-function getETA(trip) {
-  const lat = Number(trip.latitude);
-  const lon = Number(trip.longitude);
+/* ---------- DISTANCE AND ETA ---------- */
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
-      !trip.latitude || !trip.longitude) {
+function distanceKm(lat1,lon1,lat2,lon2){
+
+  const rad=n=>n*Math.PI/180;
+
+  const dLat=rad(lat2-lat1);
+  const dLon=rad(lon2-lon1);
+
+  const a=Math.sin(dLat/2)**2+
+    Math.cos(rad(lat1))*Math.cos(rad(lat2))*
+    Math.sin(dLon/2)**2;
+
+  return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function getETA(trip){
+
+  const lat=Number(trip.latitude);
+  const lon=Number(trip.longitude);
+
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||
+     trip.latitude==null||trip.longitude==null){
     return null;
   }
 
-  const stops = getTripStops(trip);
-  const targetIndex = stops.findIndex(s => clean(s.name) === clean(selectedStart));
-  if (targetIndex < 0) return null;
+  const {stops,from}=getJourneyIndexes(trip);
+  if(from<0)return null;
 
-  const target = stops[targetIndex];
-  if (!Number.isFinite(target.lat) || !Number.isFinite(target.lon)) return null;
+  const target=stops[from];
 
-  const km = distanceKm(lat,lon,target.lat,target.lon);
+  if(!Number.isFinite(target.lat)||!Number.isFinite(target.lon)){
+    return null;
+  }
 
-  // Rough estimate only. Accurate ETA requires road-route and traffic data.
-  return Math.max(1,Math.round((km / 20) * 60));
+  const km=distanceKm(lat,lon,target.lat,target.lon);
+
+  // Approximate estimate, not a traffic-aware road ETA.
+  return Math.max(1,Math.round(km/20*60));
 }
 
-function ensureMap() {
-  if (mapStarted) {
-    setTimeout(() => map.invalidateSize(),150);
+/* ---------- MAP ---------- */
+
+function ensureMap(){
+
+  if(mapReady){
+    setTimeout(()=>map.invalidateSize(),180);
     return;
   }
 
-  mapStarted = true;
-  map = L.map("map",{zoomControl:true}).setView([12.9716,77.5946],12);
+  if(typeof L==="undefined"){
+    $("mapStatus").textContent="Map library could not load.";
+    return;
+  }
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-    maxZoom:19,
-    attribution:"© OpenStreetMap"
-  }).addTo(map);
+  map=L.map("map",{zoomControl:true}).setView(
+    [12.9716,77.5946],12
+  );
 
-  setTimeout(() => map.invalidateSize(),250);
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom:19,
+      attribution:"© OpenStreetMap"
+    }
+  ).addTo(map);
+
+  mapReady=true;
+
+  setTimeout(()=>map.invalidateSize(),200);
 }
 
-function makeBusIcon(trip) {
-  const label = String(trip.number || trip.routeId || "VRS");
+function busIcon(trip,angle){
+
+  const label=String(trip.number||trip.routeId||"VRS");
+
   return L.divIcon({
     className:"",
     html:`
-      <div class="bus-marker-wrap">
-        <div class="bus-marker-label">${label}</div>
-        <div class="bus-3d" style="--heading:${Number(trip.heading || 0)}deg">
-          <div class="roof"></div>
-          <div class="body"></div>
-          <div class="windows"></div>
-          <div class="front"></div>
-          <div class="wheel w1"></div>
-          <div class="wheel w2"></div>
+      <div class="bus-marker">
+        <div class="bus-marker-label">${escapeHTML(label)}</div>
+        <div class="bus-model" style="--angle:${angle||0}deg">
+          <div class="bus-roof"></div>
+          <div class="bus-body"></div>
+          <div class="bus-windows"></div>
+          <div class="bus-front"></div>
+          <div class="bus-wheel one"></div>
+          <div class="bus-wheel two"></div>
         </div>
-      </div>`,
-    iconSize:[54,54],
-    iconAnchor:[27,27]
+      </div>
+    `,
+    iconSize:[62,62],
+    iconAnchor:[31,31]
   });
 }
 
-function addOrUpdateBusMarker(trip) {
-  if (!map) return;
+function bearing(lat1,lon1,lat2,lon2){
 
-  const lat = Number(trip.latitude);
-  const lon = Number(trip.longitude);
+  const rad=n=>n*Math.PI/180;
+  const deg=n=>n*180/Math.PI;
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
-      !trip.latitude || !trip.longitude) return;
+  const y=Math.sin(rad(lon2-lon1))*Math.cos(rad(lat2));
 
-  const id = trip.tripId || trip.id;
-  if (!id) return;
+  const x=Math.cos(rad(lat1))*Math.sin(rad(lat2))-
+    Math.sin(rad(lat1))*Math.cos(rad(lat2))*
+    Math.cos(rad(lon2-lon1));
 
-  const position = [lat,lon];
+  return (deg(Math.atan2(y,x))+360)%360;
+}
 
-  if (busMarkers[id]) {
-    const marker = busMarkers[id];
-    const old = marker.getLatLng();
+function updateBusMarker(trip){
 
-    if (old.lat !== lat || old.lng !== lon) {
-      const heading = bearing(old.lat,old.lng,lat,lon);
-      marker.setIcon(makeBusIcon({...trip,heading}));
+  if(!mapReady)return;
+
+  const lat=Number(trip.latitude);
+  const lon=Number(trip.longitude);
+
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||
+     trip.latitude==null||trip.longitude==null)return;
+
+  const id=trip.tripId||trip.id;
+  if(!id)return;
+
+  const position=[lat,lon];
+
+  if(busMarkers[id]){
+
+    const marker=busMarkers[id];
+    const old=marker.getLatLng();
+
+    if(old.lat!==lat||old.lng!==lon){
+
+      const angle=bearing(old.lat,old.lng,lat,lon);
+
+      marker.setIcon(busIcon(trip,angle));
       marker.setLatLng(position);
     }
-  } else {
-    busMarkers[id] = L.marker(position,{
-      icon:makeBusIcon(trip),
+
+  }else{
+
+    busMarkers[id]=L.marker(position,{
+      icon:busIcon(trip,0),
       title:"Live VRS bus"
     }).addTo(map);
   }
 }
 
-function bearing(lat1,lon1,lat2,lon2) {
-  const toRad = n => n * Math.PI / 180;
-  const toDeg = n => n * 180 / Math.PI;
-  const y = Math.sin(toRad(lon2-lon1))*Math.cos(toRad(lat2));
-  const x = Math.cos(toRad(lat1))*Math.sin(toRad(lat2)) -
-    Math.sin(toRad(lat1))*Math.cos(toRad(lat2))*Math.cos(toRad(lon2-lon1));
-  return (toDeg(Math.atan2(y,x)) + 360) % 360;
-}
+function drawJourney(trip){
 
-function drawJourney(trip) {
-  if (!map) return;
+  if(!mapReady)return;
 
-  if (routeLine) map.removeLayer(routeLine);
-  if (startMarker) map.removeLayer(startMarker);
-  if (endMarker) map.removeLayer(endMarker);
+  if(routeLine)map.removeLayer(routeLine);
+  if(startMarker)map.removeLayer(startMarker);
+  if(endMarker)map.removeLayer(endMarker);
 
-  const stops = getTripStops(trip);
-  const startIndex = stops.findIndex(s => clean(s.name) === clean(selectedStart));
-  const endIndex = stops.findIndex(s => clean(s.name) === clean(selectedEnd));
+  const {stops,from,to}=getJourneyIndexes(trip);
+  if(from<0||to<0)return;
 
-  if (startIndex < 0 || endIndex < 0) return;
+  const journey=stops.slice(from,to+1)
+    .filter(stop=>
+      Number.isFinite(stop.lat)&&Number.isFinite(stop.lon)
+    )
+    .map(stop=>[stop.lat,stop.lon]);
 
-  const journey = stops.slice(startIndex,endIndex+1)
-    .filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon))
-    .map(s => [s.lat,s.lon]);
+  if(journey.length>=2){
 
-  if (journey.length >= 2) {
-    routeLine = L.polyline(journey,{
+    routeLine=L.polyline(journey,{
       color:"#0866df",
       weight:5,
       opacity:.85
     }).addTo(map);
   }
 
-  const start = stops[startIndex];
-  const end = stops[endIndex];
+  const start=stops[from];
+  const end=stops[to];
 
-  if (Number.isFinite(start.lat) && Number.isFinite(start.lon)) {
-    startMarker = L.marker([start.lat,start.lon])
-      .addTo(map).bindPopup("Starting point: "+selectedStart);
+  if(Number.isFinite(start.lat)&&Number.isFinite(start.lon)){
+
+    startMarker=L.circleMarker(
+      [start.lat,start.lon],
+      {
+        radius:7,
+        color:"#fff",
+        weight:3,
+        fillColor:"#15965a",
+        fillOpacity:1
+      }
+    ).addTo(map).bindPopup("Start: "+escapeHTML(selectedStart));
   }
 
-  if (Number.isFinite(end.lat) && Number.isFinite(end.lon)) {
-    endMarker = L.marker([end.lat,end.lon])
-      .addTo(map).bindPopup("Destination: "+selectedEnd);
+  if(Number.isFinite(end.lat)&&Number.isFinite(end.lon)){
+
+    endMarker=L.circleMarker(
+      [end.lat,end.lon],
+      {
+        radius:7,
+        color:"#fff",
+        weight:3,
+        fillColor:"#f07816",
+        fillOpacity:1
+      }
+    ).addTo(map).bindPopup("Destination: "+escapeHTML(selectedEnd));
   }
 
-  if (journey.length) map.fitBounds(journey,{padding:[35,35]});
+  if(journey.length){
+    map.fitBounds(journey,{padding:[35,35]});
+  }
 }
 
-function showMapForSearch() {
-  $("mapSection").style.display = "block";
-  $("filterSection").style.display = "block";
-  $("resultsSection").style.display = "block";
-  ensureMap();
+function focusBus(trip){
+
+  if(!mapReady)return;
+
+  lastFocusedTrip=trip;
+  drawJourney(trip);
+
+  const lat=Number(trip.latitude);
+  const lon=Number(trip.longitude);
+
+  if(Number.isFinite(lat)&&Number.isFinite(lon)&&
+     trip.latitude!=null&&trip.longitude!=null){
+
+    map.setView([lat,lon],15);
+    $("mapStatus").textContent="Showing live bus location";
+  }else{
+    $("mapStatus").textContent="This bus has not shared its GPS location yet.";
+  }
+
+  setTimeout(()=>map.invalidateSize(),150);
 }
 
-function renderResults() {
-  const container = $("results");
-  container.innerHTML = "";
+window.recenterMap=function(){
 
-  let trips = matchingTrips.filter(trip => {
-    if (selectedFilter === "All") return true;
-    return conditionOf(trip) === selectedFilter;
-  });
+  if(!mapReady)return;
 
-  if (!trips.length) {
-    container.innerHTML = `<div class="empty-state">No active VRS buses found for this journey and condition.</div>`;
+  if(lastFocusedTrip){
+    focusBus(lastFocusedTrip);
+  }else{
+    map.setView([12.9716,12.9716],12);
+  }
+};
+
+window.toggleMapView=function(){
+
+  const section=$("mapSection");
+  const full=section.classList.toggle("full-map");
+
+  document.body.style.overflow=full?"hidden":"";
+  $("mapToggle").textContent=full?"Half Map ▱":"Full Map ⛶";
+
+  setTimeout(()=>{
+    if(mapReady)map.invalidateSize();
+  },250);
+};
+
+/* ---------- BUS RESULTS ---------- */
+
+function escapeHTML(value){
+
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
+function renderBuses(){
+
+  const list=$("busList");
+  list.innerHTML="";
+
+  const trips=matchingTrips.filter(trip=>
+    selectedFilter==="All"||
+    getCondition(trip)===selectedFilter
+  );
+
+  if(!trips.length){
+
+    list.innerHTML=`
+      <div class="empty-state">
+        <div class="empty-icon">🚌</div>
+        <b>No active buses</b><br>
+        Currently, no VRS buses are operating on this route.
+        Please check again later.
+      </div>
+    `;
+
     return;
   }
 
-  trips.forEach((trip,index) => {
-    const id = trip.tripId || trip.id;
-    const condition = conditionOf(trip);
-    const eta = getETA(trip);
-    const route = trip.number || trip.routeId || "VRS route";
-    const driver = trip.driverId || "Driver";
-    const etaText = eta === null ? "GPS unavailable" : eta+" min";
-    const etaLabel = eta === null ? "Arrival estimate unavailable" : "to your starting point";
+  trips.forEach((trip,index)=>{
 
-    const card = document.createElement("div");
-    card.className = "bus-card";
-    card.dataset.tripId = id;
+    const id=trip.tripId||trip.id;
+    const condition=getCondition(trip);
+    const eta=getETA(trip);
 
-    card.innerHTML = `
-      <div class="bus-main">
-        <div class="bus-thumb"><span class="mini-bus">🚌</span></div>
-        <div class="bus-info">
-          <div class="bus-name">BMTC Bus · ${escapeHTML(route)}</div>
+    const route=trip.number||trip.routeId||"VRS route";
+    const driver=trip.driverId||"Driver";
+
+    const etaText=eta===null
+      ?"--"
+      :eta+" min";
+
+    const etaCaption=eta===null
+      ?"GPS unavailable"
+      :"to starting point";
+
+    const card=document.createElement("div");
+    card.className="bus-card";
+    card.dataset.tripId=id;
+
+    card.innerHTML=`
+      <div class="bus-card-main">
+        <div class="bus-image">
+          <span class="bus-emoji">🚌</span>
+        </div>
+        <div class="bus-details">
+          <div class="bus-title">BMTC Bus · ${escapeHTML(route)}</div>
           <div class="bus-route">Driver ID: ${escapeHTML(driver)}</div>
         </div>
-        <div>
-          <div class="eta">${etaText}</div>
-          <div class="eta-label">${etaLabel}</div>
+        <div class="bus-eta">
+          <div class="eta-value">${etaText}</div>
+          <div class="eta-caption">${etaCaption}</div>
         </div>
       </div>
-      <div class="bus-meta">
+      <div class="bus-bottom">
         <span>Condition: <b class="condition ${condition}">${condition}</b></span>
-        <button class="bus-action" type="button">Show on map</button>
-      </div>`;
+        <button class="show-map-btn" type="button">Show on map</button>
+      </div>
+    `;
 
-    card.querySelector(".bus-action").addEventListener("click",() => {
-      document.querySelectorAll(".bus-card").forEach(c=>c.classList.remove("selected"));
+    card.querySelector(".show-map-btn").addEventListener("click",()=>{
+
+      document.querySelectorAll(".bus-card").forEach(item=>
+        item.classList.remove("selected")
+      );
+
       card.classList.add("selected");
-      focusTrip(trip);
+      focusBus(trip);
     });
 
-    container.appendChild(card);
-    addOrUpdateBusMarker(trip);
+    list.appendChild(card);
+    updateBusMarker(trip);
 
-    if (index === 0 && !window.firstBusFocused) {
-      window.firstBusFocused = true;
-      focusTrip(trip);
+    if(index===0&&!lastFocusedTrip){
+      lastFocusedTrip=trip;
+      focusBus(trip);
+      card.classList.add("selected");
     }
   });
 
-  // Remove markers for trips no longer active or matching this journey.
-  const visibleIds = new Set(trips.map(t=>t.tripId || t.id));
+  // Remove markers for buses that are no longer in the displayed results.
+  const visibleIds=new Set(trips.map(trip=>trip.tripId||trip.id));
+
   Object.keys(busMarkers).forEach(id=>{
-    if (!visibleIds.has(id)) {
+
+    if(!visibleIds.has(id)){
       map.removeLayer(busMarkers[id]);
       delete busMarkers[id];
     }
   });
 }
 
-function focusTrip(trip) {
-  if (!map) return;
-  drawJourney(trip);
+function refreshMatchingBuses(){
 
-  const lat = Number(trip.latitude);
-  const lon = Number(trip.longitude);
+  if(!searchValidated)return;
 
-  if (Number.isFinite(lat) && Number.isFinite(lon) &&
-      trip.latitude && trip.longitude) {
-    map.setView([lat,lon],15);
+  matchingTrips=allTrips.filter(matchesJourney);
+
+  // Keep the previously selected bus only if it still matches.
+  if(lastFocusedTrip){
+    const selectedId=lastFocusedTrip.tripId||lastFocusedTrip.id;
+    const stillActive=matchingTrips.find(
+      trip=>(trip.tripId||trip.id)===selectedId
+    );
+    lastFocusedTrip=stillActive||null;
   }
-  setTimeout(()=>map.invalidateSize(),150);
-}
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
+  renderBuses();
 
-function updateMatchingTrips() {
-  if (!searchValidated) return;
-
-  matchingTrips = allTrips.filter(tripMatchesJourney);
-  window.firstBusFocused = false;
-  renderResults();
-
-  if (!matchingTrips.length) {
-    setStatus("No active VRS buses are currently operating on this journey.");
-  } else {
-    setStatus(matchingTrips.length+" active VRS bus(es) found.");
+  if(matchingTrips.length){
+    $("mapStatus").textContent=
+      matchingTrips.length+" active VRS bus(es) found";
+  }else{
+    $("mapStatus").textContent="No active VRS buses on this journey";
   }
 }
 
-function saveRecentSearch() {
-  let recent = [];
-  try { recent = JSON.parse(localStorage.getItem("vrsRecentSearches") || "[]"); }
-  catch(e) {}
+/* ---------- SEARCH BUTTON ---------- */
 
-  recent = recent.filter(item =>
-    clean(item.start) !== clean(selectedStart) ||
-    clean(item.end) !== clean(selectedEnd)
-  );
+window.searchBuses=function(){
 
-  recent.unshift({start:selectedStart,end:selectedEnd});
-  recent = recent.slice(0,6);
-  localStorage.setItem("vrsRecentSearches",JSON.stringify(recent));
-  renderRecent();
-}
+  const start=$("startInput").value.trim();
+  const end=$("endInput").value.trim();
 
-function renderRecent() {
-  let recent = [];
-  try { recent = JSON.parse(localStorage.getItem("vrsRecentSearches") || "[]"); }
-  catch(e) {}
-
-  const list = $("recentList");
-  list.innerHTML = "";
-
-  recent.forEach(item=>{
-    const el = document.createElement("div");
-    el.className = "recent-item";
-    el.textContent = item.start+" → "+item.end;
-    list.appendChild(el);
-  });
-}
-
-window.setFilter = function(filter) {
-  selectedFilter = filter;
-  document.querySelectorAll(".filter").forEach(button=>{
-    button.classList.toggle("active",button.dataset.filter===filter);
-  });
-  renderResults();
-};
-
-window.toggleMapView = function() {
-  const section = $("mapSection");
-  const full = section.classList.toggle("fullscreen");
-  $("mapToggle").textContent = full ? "Half Map ▱" : "Full Map ⛶";
-  document.body.style.overflow = full ? "hidden" : "";
-  setTimeout(()=>{ if(map) map.invalidateSize(); },250);
-};
-
-window.searchBuses = function() {
-  const start = $("startInput").value.trim();
-  const end = $("endInput").value.trim();
-
-  if (!start || !end) {
-    setStatus("Enter both starting point and destination.");
-    return;
-  }
-  if (clean(start) === clean(end)) {
-    setStatus("Starting point and destination cannot be the same.");
+  if(!start||!end){
+    status("Enter both starting point and destination.");
     return;
   }
 
-  selectedStart = start;
-  selectedEnd = end;
-  searchValidated = false;
-  matchingTrips = [];
-  $("results").innerHTML = "";
-  window.firstBusFocused = false;
+  if(clean(start)===clean(end)){
+    status("Starting point and destination cannot be the same.");
+    return;
+  }
 
-  setStatus("Checking BMTC stops...");
-  $("searchBtn").disabled = true;
-  $("searchBtn").textContent = "Searching...";
+  hideSuggestions();
+
+  selectedStart=start;
+  selectedEnd=end;
+
+  searchValidated=false;
+  matchingTrips=[];
+  lastFocusedTrip=null;
+
+  $("searchBtn").disabled=true;
+  $("searchBtn").textContent="Searching...";
+  status("Checking your BMTC stops...");
 
   searchRequestId++;
-  const frame = $("bmtcFrame");
+  const requestId=searchRequestId;
 
-  if (!frame.contentWindow) {
-    setStatus("BMTC data engine is not available. Reload the page.");
-    $("searchBtn").disabled = false;
-    $("searchBtn").textContent = "Search Buses";
+  const frame=$("bmtcFrame");
+
+  if(!frame.contentWindow){
+    status("BMTC data engine is unavailable. Reload the page.");
+    $("searchBtn").disabled=false;
+    $("searchBtn").textContent="Search Buses";
     return;
   }
 
   frame.contentWindow.postMessage({
     type:"VRS_BMTC_SEARCH",
-    requestId:searchRequestId,
+    requestId:requestId,
     start:start,
     end:end
-  },"*");
+  },location.origin);
 
-  // Avoid leaving the search button disabled if the BMTC engine doesn't reply.
   setTimeout(()=>{
-    if (!searchValidated && $("searchBtn").disabled) {
-      $("searchBtn").disabled = false;
-      $("searchBtn").textContent = "Search Buses";
-      setStatus("BMTC data engine did not respond. Check bmtc.html.");
+
+    if(!searchValidated&&
+       $("searchBtn").disabled&&
+       requestId===searchRequestId){
+
+      $("searchBtn").disabled=false;
+      $("searchBtn").textContent="Search Buses";
+      status("BMTC did not respond. Check bmtc.html and reload.");
     }
+
   },12000);
 };
 
+/* ---------- BMTC ENGINE MESSAGES ---------- */
+
 window.addEventListener("message",event=>{
-  const data = event.data || {};
 
-  if (data.type === "VRS_BMTC_READY") {
-    bmtcReady = true;
-    setStatus("Enter your starting point and destination");
+  if(event.origin!==location.origin)return;
+
+  const data=event.data||{};
+
+  if(data.type==="VRS_BMTC_READY"){
+    status("Enter your starting point and destination");
     return;
   }
 
-  if (data.type === "VRS_BMTC_ERROR") {
-    $("searchBtn").disabled = false;
-    $("searchBtn").textContent = "Search Buses";
-    setStatus(data.message || "BMTC data could not be loaded.");
+  if(data.type==="VRS_BMTC_SUGGESTIONS"){
+    displaySuggestions(data);
     return;
   }
 
-  if (data.type === "VRS_BMTC_RESULTS") {
-    if (data.requestId && data.requestId !== searchRequestId) return;
+  if(data.type==="VRS_BMTC_ERROR"){
 
-    $("searchBtn").disabled = false;
-    $("searchBtn").textContent = "Search Buses";
+    if(data.requestId&&data.requestId!==searchRequestId)return;
 
-    if (data.startFound === false || data.endFound === false) {
-      setStatus("Starting point or destination was not found in BMTC data. Check the stop name.");
+    $("searchBtn").disabled=false;
+    $("searchBtn").textContent="Search Buses";
+    status(data.message||"BMTC data could not be loaded.");
+    return;
+  }
+
+  if(data.type==="VRS_BMTC_RESULTS"){
+
+    if(data.requestId!==searchRequestId)return;
+
+    $("searchBtn").disabled=false;
+    $("searchBtn").textContent="Search Buses";
+
+    // The updated bmtc.html sends both direct fields and result object.
+    const result=data.result||data;
+
+    if(result.startFound===false){
+      status("Starting point was not found. Select a BMTC suggestion.");
       return;
     }
 
-    searchValidated = true;
-    saveRecentSearch();
-    showMapForSearch();
-    updateMatchingTrips();
+    if(result.endFound===false){
+      status("Destination was not found. Select a BMTC suggestion.");
+      return;
+    }
+
+    searchValidated=true;
+
+    // Save only after BMTC validates the journey.
+    saveRecent();
+
+    $("journeySummary").textContent=
+      selectedStart+" → "+selectedEnd;
+
+    showPage("results");
+    ensureMap();
+
+    setTimeout(()=>{
+      if(mapReady)map.invalidateSize();
+    },250);
+
+    refreshMatchingBuses();
   }
 });
 
-// Receive active trips and their live updates from Firestore.
-onSnapshot(collection(db,"activeTrips"),snapshot=>{
-  allTrips = snapshot.docs.map(doc=>({
-    id:doc.id,
-    ...doc.data()
-  }));
+/* ---------- FIRESTORE LIVE UPDATES ---------- */
 
-  if (searchValidated) updateMatchingTrips();
-},error=>{
-  console.error("Firestore error:",error);
-  setStatus("Could not load live buses. Check your internet connection.");
-});
+onSnapshot(
+  collection(db,"activeTrips"),
+  snapshot=>{
 
+    allTrips=snapshot.docs.map(doc=>({
+      id:doc.id,
+      ...doc.data()
+    }));
+
+    if(searchValidated){
+      refreshMatchingBuses();
+    }
+  },
+  error=>{
+    console.error("Firestore error:",error);
+    if(searchValidated){
+      $("mapStatus").textContent="Could not load live bus updates.";
+    }else{
+      status("Could not connect to live bus data. Check internet.");
+    }
+  }
+);
+
+/* Initial recent journeys */
 renderRecent();
-
-$("startInput").addEventListener("keydown",e=>{
-  if(e.key==="Enter") $("endInput").focus();
-});
-$("endInput").addEventListener("keydown",e=>{
-  if(e.key==="Enter") searchBuses();
-});
 
 </script>
 </body>
