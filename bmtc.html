@@ -1,95 +1,423 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VRS BMTC Data Engine</title></head>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRS BMTC Data Engine</title>
+</head>
 <body>
+
 <script>
 (function(){
-  "use strict";
-  let DB=null, loadError="";
-  const send=m=>{if(window.parent&&window.parent!==window)window.parent.postMessage(m,window.location.origin);};
-  function clean(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/bengaluru|bangalore|bus stand|bus station|bus stop|terminal|t t m c|ttmc/g," ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");}
-  function aliasesFor(label){
-    const key=clean(label);
-    if(key.includes("majestic")||key.includes("kempegowda"))return ["majestic"];
-    if(key.includes("shivajinagar"))return ["shivajinagara","shivajinagar"];
-    if(key.includes("bommanahalli"))return ["bommanahalli hosur road"];
-    if(key.includes("yeshwanthpur"))return ["yeshwanthpur","yesvantpur"];
-    if(key.includes("kr market")||key.includes("kalasipalya"))return ["kr market","kalasipalya"];
-    if(key.includes("shantinagar"))return ["shantinagar"];
-    if(key.includes("silk board"))return ["silk board"];
-    if(key.includes("btm layout"))return ["btm layout"];
-    if(key.includes("hsr layout"))return ["hsr layout"];
-    if(key.includes("koramangala"))return ["koramangala"];
-    if(key.includes("madiwala"))return ["madiwala"];
-    return [key];
+"use strict";
+
+let DB=null;
+let loadError="";
+
+const send=m=>{
+  if(window.parent&&window.parent!==window){
+    window.parent.postMessage(m,window.location.origin);
   }
-  function findCandidates(label){
-    const aliases=aliasesFor(label), scored=[];
+};
+
+function clean(value){
+  return String(value||"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/bengaluru|bangalore|bus stand|bus station|bus stop|terminal|t t m c|ttmc/g," ")
+    .replace(/[^a-z0-9]+/g," ")
+    .trim()
+    .replace(/\s+/g," ");
+}
+
+/* Find BMTC stop suggestions */
+
+function suggestStops(query){
+
+  if(!DB)return [];
+
+  const q=clean(query);
+  if(!q)return [];
+
+  const results=[];
+
+  for(const s of DB.stops){
+
+    const name=String(s[1]||"");
+    const key=clean(name);
+
+    if(!key)continue;
+
+    let score=0;
+
+    if(key===q){
+      score=100;
+    }
+    else if(key.startsWith(q)){
+      score=90;
+    }
+    else if(key.includes(q)){
+      score=75;
+    }
+    else{
+      const words=q.split(" ").filter(Boolean);
+
+      const matched=words.every(word=>
+        key.split(" ").some(part=>part.startsWith(word))
+      );
+
+      if(matched)score=60;
+    }
+
+    if(score>0){
+      results.push({
+        id:s[0],
+        name:name,
+        score:score
+      });
+    }
+  }
+
+  results.sort((a,b)=>
+    b.score-a.score||
+    a.name.localeCompare(b.name)
+  );
+
+  return results.slice(0,10).map(item=>({
+    id:item.id,
+    name:item.name
+  }));
+}
+
+function aliasesFor(label){
+
+  const key=clean(label);
+
+  if(key.includes("majestic")||key.includes("kempegowda"))
+    return ["majestic"];
+
+  if(key.includes("shivajinagar"))
+    return ["shivajinagara","shivajinagar"];
+
+  if(key.includes("bommanahalli"))
+    return ["bommanahalli hosur road"];
+
+  if(key.includes("yeshwanthpur"))
+    return ["yeshwanthpur","yesvantpur"];
+
+  if(key.includes("kr market")||key.includes("kalasipalya"))
+    return ["kr market","kalasipalya"];
+
+  if(key.includes("shantinagar"))
+    return ["shantinagar"];
+
+  if(key.includes("silk board"))
+    return ["silk board"];
+
+  if(key.includes("btm layout"))
+    return ["btm layout"];
+
+  if(key.includes("hsr layout"))
+    return ["hsr layout"];
+
+  if(key.includes("koramangala"))
+    return ["koramangala"];
+
+  if(key.includes("madiwala"))
+    return ["madiwala"];
+
+  return [key];
+}
+
+function findCandidates(label){
+
+  const aliases=aliasesFor(label);
+  const scored=[];
+
+  for(const s of DB.stops){
+
+    const name=clean(s[1]);
+    if(!name)continue;
+
+    let score=0;
+
+    for(const a of aliases){
+
+      if(!a)continue;
+
+      if(name===a){
+        score=Math.max(score,100);
+      }
+      else if(name.includes(a)||a.includes(name)){
+        score=Math.max(score,85);
+      }
+      else{
+
+        const at=a.split(" ").filter(x=>x.length>2);
+        const nt=name.split(" ").filter(x=>x.length>2);
+
+        const hits=at.filter(x=>
+          nt.some(y=>y.startsWith(x)||x.startsWith(y))
+        ).length;
+
+        if(hits){
+          score=Math.max(score,40+hits*15);
+        }
+      }
+    }
+
+    if(score>=55){
+      scored.push({
+        id:s[0],
+        name:s[1],
+        score:score
+      });
+    }
+  }
+
+  scored.sort((a,b)=>
+    b.score-a.score||a.name.localeCompare(b.name)
+  );
+
+  const top=scored.length?scored[0].score:0;
+
+  return scored.filter(x=>
+    x.score>=Math.max(55,top-15)
+  ).slice(0,120);
+}
+
+function searchRoutes(startLabel,endLabel){
+
+  if(!DB){
+    throw new Error(loadError||"BMTC database is still loading");
+  }
+
+  const starts=findCandidates(startLabel);
+  const ends=findCandidates(endLabel);
+
+  if(!starts.length){
+    return{
+      routes:[],
+      startFound:false,
+      endFound:ends.length>0
+    };
+  }
+
+  if(!ends.length){
+    return{
+      routes:[],
+      startFound:true,
+      endFound:false
+    };
+  }
+
+  const startIds=new Set(starts.map(x=>x.id));
+  const endIds=new Set(ends.map(x=>x.id));
+
+  const output=[];
+
+  for(const route of DB.routes){
+
+    const [
+      routeId,
+      shortName,
+      longName,
+      description,
+      patterns
+    ]=route;
+
+    const matches=[];
+    const signatures=new Set();
+
+    for(const pattern of patterns){
+
+      const ids=pattern.s;
+
+      for(let from=0;from<ids.length;from++){
+
+        if(!startIds.has(ids[from]))continue;
+
+        let to=-1;
+
+        for(let i=from+1;i<ids.length;i++){
+          if(endIds.has(ids[i])){
+            to=i;
+            break;
+          }
+        }
+
+        if(to<0)continue;
+
+        const segmentIds=ids.slice(from,to+1);
+        const signature=segmentIds.join("|");
+
+        if(signatures.has(signature))continue;
+
+        signatures.add(signature);
+
+        const segment=segmentIds.map((id,index)=>{
+
+          const s=DB.stopById[id];
+
+          return{
+            id:id,
+            name:s?s[0]:id,
+            arrival:
+              pattern.a&&pattern.a[from+index]
+              ?pattern.a[from+index]:""
+          };
+        });
+
+        matches.push({
+          headsign:pattern.h||"",
+          direction:pattern.d||"",
+          stops:segment
+        });
+      }
+    }
+
+    if(matches.length){
+
+      output.push({
+        routeId:routeId,
+        number:shortName||"BMTC",
+        name:longName||"",
+        description:description||"",
+        variants:matches
+      });
+    }
+  }
+
+  output.sort((a,b)=>
+    String(a.number).localeCompare(
+      String(b.number),
+      undefined,
+      {numeric:true}
+    )||a.name.localeCompare(b.name)
+  );
+
+  return{
+    routes:output,
+    startFound:true,
+    endFound:true
+  };
+}
+
+/* Load original compressed BMTC database */
+
+async function loadDatabase(){
+
+  try{
+
+    const response=await fetch(
+      "bmtc-data.json.gz",
+      {cache:"force-cache"}
+    );
+
+    if(!response.ok){
+      throw new Error(
+        "Could not download BMTC data (HTTP "+
+        response.status+")"
+      );
+    }
+
+    if(!("DecompressionStream" in window)){
+      throw new Error(
+        "This browser cannot open compressed BMTC data. Update Chrome."
+      );
+    }
+
+    const stream=new Blob([
+      await response.arrayBuffer()
+    ]).stream().pipeThrough(
+      new DecompressionStream("gzip")
+    );
+
+    DB=JSON.parse(
+      await new Response(stream).text()
+    );
+
+    DB.stopById=Object.create(null);
+
     for(const s of DB.stops){
-      const name=clean(s[1]);if(!name)continue;
-      let score=0;
-      for(const a of aliases){
-        if(!a)continue;
-        if(name===a)score=Math.max(score,100);
-        else if(name.includes(a)||a.includes(name))score=Math.max(score,85);
-        else{
-          const at=a.split(" ").filter(x=>x.length>2),nt=name.split(" ").filter(x=>x.length>2);
-          const hits=at.filter(x=>nt.some(y=>y.startsWith(x)||x.startsWith(y))).length;
-          if(hits)score=Math.max(score,40+hits*15);
-        }
-      }
-      if(score>=55)scored.push({id:s[0],name:s[1],score});
+      DB.stopById[s[0]]=[
+        s[1],
+        s[2],
+        s[3]
+      ];
     }
-    scored.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
-    const top=scored.length?scored[0].score:0;
-    return scored.filter(x=>x.score>=Math.max(55,top-15)).slice(0,120);
+
+    send({
+      type:"VRS_BMTC_READY",
+      routes:DB.routes.length,
+      stops:DB.stops.length
+    });
+
+  }catch(e){
+
+    loadError=e.message||"BMTC data could not be loaded";
+
+    send({
+      type:"VRS_BMTC_ERROR",
+      message:loadError
+    });
   }
-  function searchRoutes(startLabel,endLabel){
-    if(!DB)throw new Error(loadError||"BMTC database is still loading");
-    const starts=findCandidates(startLabel),ends=findCandidates(endLabel);
-    if(!starts.length)return{routes:[],startFound:false,endFound:ends.length>0};
-    if(!ends.length)return{routes:[],startFound:true,endFound:false};
-    const startIds=new Set(starts.map(x=>x.id)),endIds=new Set(ends.map(x=>x.id)),output=[];
-    for(const route of DB.routes){
-      const [routeId,shortName,longName,description,patterns]=route,matches=[],signatures=new Set();
-      for(const pattern of patterns){
-        const ids=pattern.s;
-        for(let from=0;from<ids.length;from++){
-          if(!startIds.has(ids[from]))continue;
-          let to=-1;
-          for(let i=from+1;i<ids.length;i++){if(endIds.has(ids[i])){to=i;break;}}
-          if(to<0)continue;
-          const segmentIds=ids.slice(from,to+1),signature=segmentIds.join("|");
-          if(signatures.has(signature))continue;signatures.add(signature);
-          const segment=segmentIds.map((id,index)=>{const s=DB.stopById[id];return{id,name:s?s[0]:id,arrival:pattern.a&&pattern.a[from+index]?pattern.a[from+index]:""};});
-          matches.push({headsign:pattern.h||"",direction:pattern.d||"",stops:segment});
-        }
+}
+
+/* Receive passenger app requests */
+
+window.addEventListener("message",event=>{
+
+  if(event.origin!==window.location.origin)return;
+
+  const msg=event.data||{};
+
+  try{
+
+    if(msg.type==="VRS_BMTC_SUGGEST"){
+
+      if(!DB){
+        send({
+          type:"VRS_BMTC_SUGGESTIONS",
+          requestId:msg.requestId,
+          suggestions:[]
+        });
+        return;
       }
-      if(matches.length)output.push({routeId,number:shortName||"BMTC",name:longName||"",description:description||"",variants:matches});
+
+      send({
+        type:"VRS_BMTC_SUGGESTIONS",
+        requestId:msg.requestId,
+        suggestions:suggestStops(msg.query)
+      });
+
+      return;
     }
-    output.sort((a,b)=>String(a.number).localeCompare(String(b.number),undefined,{numeric:true})||a.name.localeCompare(b.name));
-    return{routes:output,startFound:true,endFound:true};
+
+    if(msg.type==="VRS_BMTC_SEARCH"){
+
+      send({
+        type:"VRS_BMTC_RESULTS",
+        requestId:msg.requestId,
+        result:searchRoutes(msg.start,msg.end)
+      });
+    }
+
+  }catch(e){
+
+    send({
+      type:"VRS_BMTC_ERROR",
+      requestId:msg.requestId,
+      message:e.message||"BMTC search failed"
+    });
   }
-  async function loadDatabase(){
-    try{
-      const response=await fetch("bmtc-data.json.gz",{cache:"force-cache"});
-      if(!response.ok)throw new Error("Could not download BMTC data (HTTP "+response.status+")");
-      if(!("DecompressionStream" in window))throw new Error("This browser cannot open the compressed BMTC data. Update Chrome.");
-      const stream=new Blob([await response.arrayBuffer()]).stream().pipeThrough(new DecompressionStream("gzip"));
-      DB=JSON.parse(await new Response(stream).text());
-      DB.stopById=Object.create(null);
-      for(const s of DB.stops)DB.stopById[s[0]]=[s[1],s[2],s[3]];
-      send({type:"VRS_BMTC_READY",routes:DB.routes.length,stops:DB.stops.length});
-    }catch(e){loadError=e.message||"BMTC data could not be loaded";send({type:"VRS_BMTC_ERROR",message:loadError});}
-  }
-  window.addEventListener("message",event=>{
-    if(event.origin!==window.location.origin)return;
-    const msg=event.data||{};if(msg.type!=="VRS_BMTC_SEARCH")return;
-    try{send({type:"VRS_BMTC_RESULTS",requestId:msg.requestId,result:searchRoutes(msg.start,msg.end)});}
-    catch(e){send({type:"VRS_BMTC_ERROR",requestId:msg.requestId,message:e.message||"BMTC search failed"});}
-  });
-  loadDatabase();
+});
+
+loadDatabase();
+
 })();
 </script>
+
 </body>
 </html>
