@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,7 +32,7 @@ function clean(value){
     .replace(/\s+/g," ");
 }
 
-/* Find BMTC stop suggestions */
+/* REAL BMTC STOP SUGGESTIONS */
 
 function suggestStops(query){
 
@@ -51,15 +52,9 @@ function suggestStops(query){
 
     let score=0;
 
-    if(key===q){
-      score=100;
-    }
-    else if(key.startsWith(q)){
-      score=90;
-    }
-    else if(key.includes(q)){
-      score=75;
-    }
+    if(key===q)score=100;
+    else if(key.startsWith(q))score=90;
+    else if(key.includes(q))score=75;
     else{
       const words=q.split(" ").filter(Boolean);
 
@@ -80,8 +75,7 @@ function suggestStops(query){
   }
 
   results.sort((a,b)=>
-    b.score-a.score||
-    a.name.localeCompare(b.name)
+    b.score-a.score||a.name.localeCompare(b.name)
   );
 
   return results.slice(0,10).map(item=>({
@@ -304,7 +298,7 @@ function searchRoutes(startLabel,endLabel){
   };
 }
 
-/* Load original compressed BMTC database */
+/* LOAD COMPRESSED BMTC DATABASE */
 
 async function loadDatabase(){
 
@@ -365,7 +359,7 @@ async function loadDatabase(){
   }
 }
 
-/* Receive passenger app requests */
+/* RECEIVE PASSENGER APP REQUESTS */
 
 window.addEventListener("message",event=>{
 
@@ -375,33 +369,38 @@ window.addEventListener("message",event=>{
 
   try{
 
-    if(msg.type==="VRS_BMTC_SUGGEST"){
+    /* AUTOCOMPLETE REQUEST */
 
-      if(!DB){
-        send({
-          type:"VRS_BMTC_SUGGESTIONS",
-          requestId:msg.requestId,
-          suggestions:[]
-        });
-        return;
-      }
+    if(msg.type==="VRS_BMTC_SUGGEST"){
 
       send({
         type:"VRS_BMTC_SUGGESTIONS",
         requestId:msg.requestId,
-        suggestions:suggestStops(msg.query)
+        suggestions:DB?suggestStops(msg.query):[]
       });
 
       return;
     }
 
+    /* JOURNEY SEARCH REQUEST */
+
     if(msg.type==="VRS_BMTC_SEARCH"){
+
+      const result=searchRoutes(msg.start,msg.end);
 
       send({
         type:"VRS_BMTC_RESULTS",
         requestId:msg.requestId,
-        result:searchRoutes(msg.start,msg.end)
+
+        // Direct fields for passenger index.html
+        startFound:result.startFound,
+        endFound:result.endFound,
+
+        // Keep complete route information available
+        result:result
       });
+
+      return;
     }
 
   }catch(e){
