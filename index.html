@@ -15,12 +15,14 @@
   --bg:#f4f7fb;
 }
 *{box-sizing:border-box}
+
 body{
   margin:0;
   font-family:Arial,sans-serif;
   background:var(--bg);
   color:var(--ink);
 }
+
 header{
   background:var(--blue);
   color:white;
@@ -28,9 +30,25 @@ header{
   font-size:21px;
   font-weight:800;
 }
-main{padding:18px;max-width:700px;margin:auto}
-.heading{font-size:24px;font-weight:800;margin:12px 0 7px}
-.subheading{color:var(--muted);font-size:14px;margin-bottom:22px}
+
+main{
+  padding:18px;
+  max-width:700px;
+  margin:auto;
+}
+
+.heading{
+  font-size:24px;
+  font-weight:800;
+  margin:12px 0 7px;
+}
+
+.subheading{
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:22px;
+}
+
 .card{
   background:white;
   padding:18px;
@@ -38,8 +56,20 @@ main{padding:18px;max-width:700px;margin:auto}
   margin-bottom:16px;
   box-shadow:0 3px 15px #0000000c;
 }
-.card-title{font-size:18px;font-weight:800;margin-bottom:14px}
-label{display:block;font-weight:700;font-size:14px;margin:14px 0 7px}
+
+.card-title{
+  font-size:18px;
+  font-weight:800;
+  margin-bottom:14px;
+}
+
+label{
+  display:block;
+  font-weight:700;
+  font-size:14px;
+  margin:14px 0 7px;
+}
+
 input{
   width:100%;
   padding:15px;
@@ -49,7 +79,11 @@ input{
   background:white;
   outline:none;
 }
-input:focus{border-color:var(--blue)}
+
+input:focus{
+  border-color:var(--blue);
+}
+
 button{
   border:0;
   border-radius:11px;
@@ -58,39 +92,37 @@ button{
   font-weight:700;
   cursor:pointer;
 }
-.primary{width:100%;background:var(--blue);color:white;margin-top:17px}
-.status{font-size:13px;color:var(--muted);margin-top:12px}
-.result-card{
-  background:white;
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:15px;
-  margin:12px 0;
+
+.primary{
+  width:100%;
+  background:var(--blue);
+  color:white;
+  margin-top:17px;
 }
-.route-number{
-  display:inline-block;
-  background:#eaf2ff;
-  color:var(--blue);
-  font-weight:800;
-  padding:7px 12px;
-  border-radius:8px;
+
+.status{
+  font-size:13px;
+  color:var(--muted);
+  margin-top:12px;
 }
-.route-name{font-weight:700;margin-top:10px}
-.variant{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
-.stop{
-  padding:7px 0;
-  font-size:14px;
-  color:#344054;
-}
-.stop:before{content:"● ";color:var(--blue)}
+
 .empty{
   text-align:center;
   color:var(--muted);
   padding:22px 8px;
   line-height:1.6;
 }
-.small{font-size:12px;color:var(--muted);margin-top:9px}
-#results{margin-top:20px}
+
+.small{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:9px;
+}
+
+#results{
+  margin-top:20px;
+}
+
 .bus-card{
   background:white;
   border:1px solid var(--line);
@@ -98,12 +130,14 @@ button{
   padding:16px;
   margin:12px 0;
 }
+
 .bus-top{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
 }
+
 .bus-number{
   background:#eaf2ff;
   color:var(--blue);
@@ -111,20 +145,30 @@ button{
   border-radius:8px;
   font-weight:800;
 }
+
 .live{
   color:#078443;
   font-size:12px;
   font-weight:800;
 }
+
+.bus-detail{
+  font-size:14px;
+  margin-top:10px;
+  color:#344054;
+  line-height:1.5;
+}
+
 .condition{
   display:inline-block;
   margin-top:12px;
-  padding:8px 12px;
+  padding:9px 12px;
   border-radius:8px;
   background:#eef2f7;
   font-size:13px;
   font-weight:800;
 }
+
 .location-link{
   display:inline-block;
   color:var(--blue);
@@ -133,10 +177,21 @@ button{
   margin-top:12px;
   text-decoration:none;
 }
-.bus-detail{
-  font-size:14px;
-  margin-top:9px;
-  color:#344054;
+
+.no-bus{
+  background:white;
+  border-radius:14px;
+  padding:24px 15px;
+  text-align:center;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+iframe{
+  display:none;
+  width:0;
+  height:0;
+  border:0;
 }
 </style>
 </head>
@@ -148,9 +203,10 @@ button{
 <main>
 
 <div class="heading">Where do you want to go?</div>
-<div class="subheading">Find BMTC buses for your journey.</div>
+<div class="subheading">Find buses operating on your journey.</div>
 
 <div class="card">
+
   <div class="card-title">Plan your journey</div>
 
   <label for="from">Starting bus stop</label>
@@ -159,40 +215,51 @@ button{
   <label for="to">Destination bus stop</label>
   <input id="to" placeholder="Example: Majestic">
 
-  <button class="primary" id="searchBtn" onclick="searchBuses()">
-    Search BMTC Buses
+  <button class="primary" onclick="searchBuses()">
+    Search Buses
   </button>
 
-  <div class="status" id="engineStatus">Connecting to BMTC database...</div>
-  <div class="status" id="firebaseStatus">Connecting to live bus service...</div>
+  <div class="status" id="engineStatus">
+    Connecting to BMTC database...
+  </div>
+
+  <div class="status" id="firebaseStatus">
+    Connecting to live bus service...
+  </div>
+
 </div>
 
 <div id="results"></div>
 
 </main>
 
-<iframe id="bmtcEngine" src="./bmtc.html"
-title="BMTC data engine"
-style="display:none;width:0;height:0;border:0"></iframe>
+<iframe
+  id="bmtcEngine"
+  src="./bmtc.html"
+  title="BMTC data engine">
+</iframe>
 
 <script>
 "use strict";
 
 const engine=document.getElementById("bmtcEngine");
 const statusBox=document.getElementById("engineStatus");
-const resultsBox=document.getElementById("results");
 const firebaseStatus=document.getElementById("firebaseStatus");
+const resultsBox=document.getElementById("results");
 
 let databaseReady=false;
 let requestNumber=0;
 let pendingRequest=null;
 let activeTrips=[];
-let lastSearchData=null;
+let searchCompleted=false;
 
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
@@ -202,39 +269,70 @@ function normalize(value){
     .replace(/[^a-z0-9]/g,"");
 }
 
+function stopMatches(actual,requested){
+  const a=normalize(actual);
+  const b=normalize(requested);
+
+  if(!a || !b)return false;
+
+  if(a===b)return true;
+
+  // Allow a typed partial stop name.
+  return b.length>=4 && (a.includes(b) || b.includes(a));
+}
+
+/* BMTC database connection */
+
 window.addEventListener("message",function(event){
+
   if(event.origin!==location.origin)return;
 
   const msg=event.data||{};
 
   if(msg.type==="VRS_BMTC_READY"){
+
     databaseReady=true;
+
     statusBox.textContent=
-      "BMTC database connected • "+msg.routes+" routes • "+msg.stops+" stops";
+      "BMTC database connected • "+
+      msg.routes+" routes • "+
+      msg.stops+" stops";
+
     return;
   }
 
   if(msg.type==="VRS_BMTC_ERROR"){
+
     statusBox.textContent="BMTC error: "+msg.message;
+
     resultsBox.innerHTML=
-      '<div class="card empty">Could not load BMTC data.<br>'+
-      escapeHTML(msg.message)+'</div>';
+      '<div class="card empty">'+
+      escapeHTML(msg.message)+
+      '</div>';
+
     pendingRequest=null;
     return;
   }
 
   if(msg.type==="VRS_BMTC_RESULTS"){
-    if(!pendingRequest || msg.requestId!==pendingRequest)return;
+
+    if(!pendingRequest ||
+       msg.requestId!==pendingRequest)return;
+
     pendingRequest=null;
+
     displayResults(msg.result);
   }
 });
 
+/* Search */
+
 function searchBuses(){
+
   const start=document.getElementById("from").value.trim();
   const end=document.getElementById("to").value.trim();
 
-  if(!start||!end){
+  if(!start || !end){
     alert("Enter both starting and destination bus stops.");
     return;
   }
@@ -251,10 +349,10 @@ function searchBuses(){
 
   requestNumber++;
   pendingRequest=requestNumber;
-  lastSearchData=null;
+  searchCompleted=false;
 
   resultsBox.innerHTML=
-    '<div class="card empty">Searching BMTC routes and active buses...</div>';
+    '<div class="card empty">Checking bus stops...</div>';
 
   engine.contentWindow.postMessage({
     type:"VRS_BMTC_SEARCH",
@@ -264,92 +362,96 @@ function searchBuses(){
   },location.origin);
 }
 
+/* Validate BMTC stop names.
+   Do not display static BMTC routes. */
+
 function displayResults(data){
+
   if(!data){
-    resultsBox.innerHTML='<div class="card empty">No search results received.</div>';
+    resultsBox.innerHTML=
+      '<div class="card empty">No search results received.</div>';
     return;
   }
 
   if(!data.startFound){
     resultsBox.innerHTML=
-      '<div class="card empty">Starting bus stop not found.<br>Try another BMTC stop name.</div>';
+      '<div class="card empty">'+
+      'Starting bus stop not found.<br>'+
+      'Try another BMTC stop name.</div>';
     return;
   }
 
   if(!data.endFound){
     resultsBox.innerHTML=
-      '<div class="card empty">Destination bus stop not found.<br>Try another BMTC stop name.</div>';
+      '<div class="card empty">'+
+      'Destination bus stop not found.<br>'+
+      'Try another BMTC stop name.</div>';
     return;
   }
 
-  lastSearchData=data;
+  searchCompleted=true;
 
-  let html="";
-
-  if(data.routes && data.routes.length){
-    html+='<div class="card"><div class="card-title">'+
-      data.routes.length+' matching BMTC route(s)</div>';
-
-    data.routes.forEach(route=>{
-      html+='<div class="result-card">';
-      html+='<span class="route-number">Route '+escapeHTML(route.number)+'</span>';
-      html+='<div class="route-name">'+escapeHTML(route.name)+'</div>';
-
-      (route.variants||[]).forEach((variant,index)=>{
-        html+='<div class="variant">';
-        html+='<b>Journey option '+(index+1)+'</b>';
-
-        if(variant.headsign){
-          html+='<div class="small">Destination: '+escapeHTML(variant.headsign)+'</div>';
-        }
-
-        html+='<div style="margin-top:10px"><b>Stops on your journey</b></div>';
-
-        (variant.stops||[]).forEach(stop=>{
-          html+='<div class="stop">'+escapeHTML(stop.name)+'</div>';
-        });
-
-        html+='</div>';
-      });
-
-      html+='</div>';
-    });
-
-    html+='</div>';
-  }
-
-  resultsBox.innerHTML=html;
   renderLiveBuses();
 }
 
+/* Read stops from Firestore trip */
+
 function getTripStops(trip){
+
   if(!Array.isArray(trip.stops))return [];
 
   return trip.stops.map(stop=>{
-    if(typeof stop==="string")return stop;
+
+    if(typeof stop==="string"){
+      return stop;
+    }
 
     if(stop && typeof stop==="object"){
-      return stop.name || stop.stopName || stop.stop_name || "";
+      return stop.name ||
+             stop.stopName ||
+             stop.stop_name ||
+             "";
     }
 
     return "";
+
   }).filter(Boolean);
 }
 
-function tripMatchesJourney(trip,start,end){
-  if(String(trip.tripStatus||"").toLowerCase()!=="active")return false;
+/* Check whether active bus serves the selected journey */
 
-  const stops=getTripStops(trip).map(normalize);
-  const startIndex=stops.indexOf(normalize(start));
-  const endIndex=stops.indexOf(normalize(end));
+function tripMatchesJourney(trip,start,end){
+
+  if(String(trip.tripStatus||"").toLowerCase()!=="active"){
+    return false;
+  }
+
+  const stops=getTripStops(trip);
+
+  let startIndex=-1;
+  let endIndex=-1;
+
+  for(let i=0;i<stops.length;i++){
+
+    if(startIndex===-1 && stopMatches(stops[i],start)){
+      startIndex=i;
+    }
+
+    if(endIndex===-1 && stopMatches(stops[i],end)){
+      endIndex=i;
+    }
+  }
 
   return startIndex!==-1 &&
          endIndex!==-1 &&
          startIndex<endIndex;
 }
 
+/* Display only active Firestore buses */
+
 function renderLiveBuses(){
-  if(!lastSearchData)return;
+
+  if(!searchCompleted)return;
 
   const start=document.getElementById("from").value.trim();
   const end=document.getElementById("to").value.trim();
@@ -358,128 +460,182 @@ function renderLiveBuses(){
     tripMatchesJourney(trip,start,end)
   );
 
-  let html='<div class="card">';
-  html+='<div class="card-title">Live buses for your journey</div>';
+  let html=
+    '<div class="card">'+
+    '<div class="card-title">Active buses for your journey</div>';
 
   if(matching.length===0){
-    html+='<div class="empty">No active VRS buses are currently serving both selected stops.<br><br>BMTC route results are shown above. Check again later.</div>';
+
+    html+=
+      '<div class="no-bus">'+
+      '<b>No active bus available</b><br><br>'+
+      'There is currently no active VRS bus travelling '+
+      'from '+escapeHTML(start)+
+      ' to '+escapeHTML(end)+'.<br><br>'+
+      'Please check again later.'+
+      '</div>';
+
   }else{
-    html+='<div class="small">'+matching.length+' active bus(es) found</div>';
+
+    html+='<div class="small">'+
+      matching.length+' active bus(es) found'+
+      '</div>';
 
     matching.forEach(trip=>{
-      const condition=trip.busCondition || trip.condition || "Not reported";
+
+      const condition=
+        trip.busCondition ||
+        trip.condition ||
+        "Not reported";
+
       const lat=Number(trip.latitude);
       const lon=Number(trip.longitude);
-      const hasLocation=Number.isFinite(lat) &&
-                        Number.isFinite(lon) &&
-                        (lat!==0 || lon!==0);
+
+      const hasLocation=
+        Number.isFinite(lat) &&
+        Number.isFinite(lon) &&
+        (lat!==0 || lon!==0);
 
       html+='<div class="bus-card">';
 
       html+='<div class="bus-top">';
-      html+='<span class="bus-number">Route '+escapeHTML(trip.number||trip.routeId||"Unknown")+'</span>';
+
+      html+='<span class="bus-number">Route '+
+        escapeHTML(trip.number||trip.routeId||"Unknown")+
+        '</span>';
+
       html+='<span class="live">● LIVE TRIP</span>';
+
       html+='</div>';
 
       html+='<div class="bus-detail"><b>Driver ID:</b> '+
-        escapeHTML(trip.driverId||"Not available")+'</div>';
+        escapeHTML(trip.driverId||"Not available")+
+        '</div>';
 
-      html+='<div class="bus-detail"><b>Route:</b> '+
-        escapeHTML(trip.start||"")+' → '+escapeHTML(trip.end||"")+'</div>';
+      html+='<div class="bus-detail"><b>Bus route:</b> '+
+        escapeHTML(trip.start||"")+
+        ' → '+
+        escapeHTML(trip.end||"")+
+        '</div>';
 
       html+='<div class="condition">Bus condition: '+
-        escapeHTML(condition)+'</div>';
+        escapeHTML(condition)+
+        '</div>';
 
       if(hasLocation){
-        const mapUrl="https://www.google.com/maps?q="+lat+","+lon;
-        html+='<div><a class="location-link" target="_blank" rel="noopener" href="'+
-          escapeHTML(mapUrl)+'">View current bus location ↗</a></div>';
+
+        const mapUrl=
+          "https://www.google.com/maps?q="+lat+","+lon;
+
+        html+='<div><a class="location-link" '+
+          'target="_blank" rel="noopener" href="'+
+          escapeHTML(mapUrl)+
+          '">View current bus location ↗</a></div>';
+
       }else{
-        html+='<div class="small">Waiting for bus GPS location...</div>';
+
+        html+='<div class="small">'+
+          'Waiting for bus GPS location...'+
+          '</div>';
       }
 
-      html+='<div class="small">Bus information updates automatically when the driver sends new data.</div>';
+      html+='<div class="small">'+
+        'Live information from driver trip'+
+        '</div>';
+
       html+='</div>';
     });
   }
 
   html+='</div>';
 
-  const oldLive=document.getElementById("liveBusResults");
-  if(oldLive)oldLive.remove();
-
-  const section=document.createElement("div");
-  section.id="liveBusResults";
-  section.innerHTML=html;
-  resultsBox.appendChild(section);
+  resultsBox.innerHTML=html;
 }
+
+/* Receive live Firestore changes */
+
+window.addEventListener("VRS_ACTIVE_TRIPS_UPDATED",function(event){
+
+  activeTrips=event.detail||[];
+
+  if(searchCompleted){
+    renderLiveBuses();
+  }
+});
+
 </script>
 
 <script type="module">
-import { initializeApp } from
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
   getFirestore,
   collection,
   onSnapshot
 } from
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDSgbo8Cr50r_7tPIy0O9D9v6_CxIcQiE",
-  authDomain: "github-321ee.firebaseapp.com",
-  projectId: "github-321ee",
-  storageBucket: "github-321ee.firebasestorage.app",
-  messagingSenderId: "38031092291",
-  appId: "1:38031092291:web:80aa166a3e43b593f042f6"
+const firebaseConfig={
+
+  apiKey:"AIzaSyDSgbo8Cr50r_7tPIy0O9D9v6_CxIcQiE",
+
+  authDomain:"github-321ee.firebaseapp.com",
+
+  projectId:"github-321ee",
+
+  storageBucket:"github-321ee.firebasestorage.app",
+
+  messagingSenderId:"38031092291",
+
+  appId:"1:38031092291:web:80aa166a3e43b593f042f6"
 };
 
 try{
+
   const app=initializeApp(firebaseConfig);
   const db=getFirestore(app);
 
   onSnapshot(
     collection(db,"activeTrips"),
+
     snapshot=>{
-      window.activeTrips=snapshot.docs.map(doc=>({
+
+      const trips=snapshot.docs.map(doc=>({
         id:doc.id,
         ...doc.data()
       }));
 
-      // Make data available to the main passenger page
-      window.dispatchEvent(new CustomEvent("VRS_ACTIVE_TRIPS_UPDATED",{
-        detail:window.activeTrips
-      }));
+      window.dispatchEvent(
+        new CustomEvent("VRS_ACTIVE_TRIPS_UPDATED",{
+          detail:trips
+        })
+      );
 
       document.getElementById("firebaseStatus").textContent=
-        "Live bus service connected • "+window.activeTrips.length+" trip document(s)";
-
+        "Live bus service connected • "+
+        trips.length+
+        " trip document(s)";
     },
+
     error=>{
+
       console.error("Firestore error:",error);
+
       document.getElementById("firebaseStatus").textContent=
         "Live bus connection failed: "+error.message;
     }
   );
 
 }catch(error){
+
   console.error(error);
+
   document.getElementById("firebaseStatus").textContent=
     "Firebase setup error: "+error.message;
 }
-</script>
 
-<script>
-window.activeTrips=[];
-
-window.addEventListener("VRS_ACTIVE_TRIPS_UPDATED",function(event){
-  activeTrips=event.detail||[];
-
-  if(lastSearchData){
-    renderLiveBuses();
-  }
-});
 </script>
 
 </body>
