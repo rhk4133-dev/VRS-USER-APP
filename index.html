@@ -3,68 +3,95 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VRS ROUTE GUIDER</title>
 
 <style>
+:root{
+  --blue:#0866df;
+  --ink:#172033;
+  --muted:#687386;
+  --line:#e4e9f0;
+  --bg:#f4f7fb;
+}
 *{box-sizing:border-box}
 body{
   margin:0;
   font-family:Arial,sans-serif;
-  background:#f4f7fb;
-  color:#172033;
+  background:var(--bg);
+  color:var(--ink);
 }
 header{
-  background:#0866df;
+  background:var(--blue);
   color:white;
   padding:20px;
   font-size:21px;
-  font-weight:bold;
+  font-weight:800;
 }
-main{padding:18px}
-.welcome{
-  font-size:23px;
-  font-weight:bold;
-  margin:12px 0 6px;
-}
-.subtitle{color:#687386;margin-bottom:22px}
+main{padding:18px;max-width:700px;margin:auto}
+.heading{font-size:24px;font-weight:800;margin:12px 0 7px}
+.subheading{color:var(--muted);font-size:14px;margin-bottom:22px}
 .card{
   background:white;
   padding:18px;
   border-radius:16px;
-  box-shadow:0 3px 15px #0000000d;
-  margin-bottom:18px;
+  margin-bottom:16px;
+  box-shadow:0 3px 15px #0000000c;
 }
-label{
-  display:block;
-  font-weight:bold;
-  margin:12px 0 7px;
-}
+.card-title{font-size:18px;font-weight:800;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 7px}
 input{
   width:100%;
   padding:15px;
   border:1px solid #dce2eb;
-  border-radius:10px;
+  border-radius:11px;
   font-size:16px;
+  background:white;
   outline:none;
 }
+input:focus{border-color:var(--blue)}
 button{
-  width:100%;
-  padding:16px;
-  margin-top:18px;
   border:0;
   border-radius:11px;
-  background:#0866df;
-  color:white;
+  padding:15px;
   font-size:16px;
-  font-weight:bold;
+  font-weight:700;
+  cursor:pointer;
 }
-.section-title{font-weight:bold;font-size:18px}
-.info{
-  color:#687386;
+.primary{width:100%;background:var(--blue);color:white;margin-top:17px}
+.status{font-size:13px;color:var(--muted);margin-top:12px}
+.result-card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px;
+  margin:12px 0;
+}
+.route-number{
+  display:inline-block;
+  background:#eaf2ff;
+  color:var(--blue);
+  font-weight:800;
+  padding:7px 12px;
+  border-radius:8px;
+}
+.route-name{font-weight:700;margin-top:10px}
+.variant{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.stop{
+  padding:7px 0;
   font-size:14px;
-  line-height:1.5;
+  color:#344054;
 }
+.stop:before{content:"● ";color:var(--blue)}
+.empty{
+  text-align:center;
+  color:var(--muted);
+  padding:22px 8px;
+  line-height:1.6;
+}
+.small{font-size:12px;color:var(--muted);margin-top:9px}
+#results{margin-top:20px}
+iframe{display:none;width:0;height:0;border:0}
 </style>
 </head>
 
@@ -74,48 +101,166 @@ button{
 
 <main>
 
-<div class="welcome">Where do you want to go?</div>
-<div class="subtitle">Find BMTC buses for your journey.</div>
+<div class="heading">Where do you want to go?</div>
+<div class="subheading">Find BMTC buses for your journey.</div>
 
 <div class="card">
-  <div class="section-title">Plan your journey</div>
+  <div class="card-title">Plan your journey</div>
 
-  <label for="from">From</label>
-  <input id="from" placeholder="Enter starting bus stop">
+  <label for="from">Starting bus stop</label>
+  <input id="from" placeholder="Example: Bommanahalli">
 
-  <label for="to">To</label>
-  <input id="to" placeholder="Enter destination bus stop">
+  <label for="to">Destination bus stop</label>
+  <input id="to" placeholder="Example: Majestic">
 
-  <button onclick="searchBuses()">Search Buses</button>
+  <button class="primary" id="searchBtn" onclick="searchBuses()">
+    Search BMTC Buses
+  </button>
+
+  <div class="status" id="engineStatus">Connecting to BMTC database...</div>
 </div>
 
-<div class="card">
-  <div class="section-title">Live Bus Updates</div>
-  <p class="info">
-    Track bus locations, check arrival times and view bus crowd conditions.
-  </p>
-  <p class="info">Live updates will appear when connected to the driver system.</p>
-</div>
+<div id="results"></div>
 
 </main>
 
+<iframe id="bmtcEngine" src="./bmtc.html" title="BMTC data engine"></iframe>
+
 <script>
+"use strict";
+
+const engine=document.getElementById("bmtcEngine");
+const statusBox=document.getElementById("engineStatus");
+const resultsBox=document.getElementById("results");
+
+let databaseReady=false;
+let requestNumber=0;
+let pendingRequest=null;
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+window.addEventListener("message",function(event){
+  if(event.origin!==location.origin)return;
+
+  const msg=event.data||{};
+
+  if(msg.type==="VRS_BMTC_READY"){
+    databaseReady=true;
+    statusBox.textContent=
+      "BMTC database connected • "+msg.routes+" routes • "+msg.stops+" stops";
+    return;
+  }
+
+  if(msg.type==="VRS_BMTC_ERROR"){
+    statusBox.textContent="BMTC error: "+msg.message;
+    resultsBox.innerHTML=
+      '<div class="card empty">Could not load BMTC data.<br>'+
+      escapeHTML(msg.message)+'</div>';
+    pendingRequest=null;
+    return;
+  }
+
+  if(msg.type==="VRS_BMTC_RESULTS"){
+    if(!pendingRequest || msg.requestId!==pendingRequest)return;
+    pendingRequest=null;
+    displayResults(msg.result);
+  }
+});
+
 function searchBuses(){
-  const from=document.getElementById("from").value.trim();
-  const to=document.getElementById("to").value.trim();
+  const start=document.getElementById("from").value.trim();
+  const end=document.getElementById("to").value.trim();
 
-  if(!from || !to){
-    alert("Please enter both starting point and destination.");
+  if(!start||!end){
+    alert("Enter both starting and destination bus stops.");
     return;
   }
 
-  if(from.toLowerCase()===to.toLowerCase()){
-    alert("Starting point and destination cannot be the same.");
+  if(start.toLowerCase()===end.toLowerCase()){
+    alert("Starting stop and destination cannot be the same.");
     return;
   }
 
-  alert("Journey: "+from+" to "+to+
-        "\nBus search will be connected to the BMTC dataset next.");
+  if(!databaseReady){
+    alert("BMTC database is still loading. Please wait.");
+    return;
+  }
+
+  requestNumber++;
+  pendingRequest=requestNumber;
+
+  resultsBox.innerHTML=
+    '<div class="card empty">Searching BMTC routes...</div>';
+
+  engine.contentWindow.postMessage({
+    type:"VRS_BMTC_SEARCH",
+    requestId:requestNumber,
+    start:start,
+    end:end
+  },location.origin);
+}
+
+function displayResults(data){
+  if(!data){
+    resultsBox.innerHTML='<div class="card empty">No search results received.</div>';
+    return;
+  }
+
+  if(!data.startFound){
+    resultsBox.innerHTML=
+      '<div class="card empty">Starting bus stop not found.<br>'+
+      'Try another BMTC stop name.</div>';
+    return;
+  }
+
+  if(!data.endFound){
+    resultsBox.innerHTML=
+      '<div class="card empty">Destination bus stop not found.<br>'+
+      'Try another BMTC stop name.</div>';
+    return;
+  }
+
+  if(!data.routes||data.routes.length===0){
+    resultsBox.innerHTML=
+      '<div class="card empty">No direct BMTC route found for these stops.</div>';
+    return;
+  }
+
+  let html='<div class="card"><div class="card-title">'+
+    data.routes.length+' matching BMTC route(s)</div>';
+
+  data.routes.forEach(route=>{
+    html+='<div class="result-card">';
+    html+='<span class="route-number">Route '+escapeHTML(route.number)+'</span>';
+    html+='<div class="route-name">'+escapeHTML(route.name)+'</div>';
+
+    (route.variants||[]).forEach((variant,index)=>{
+      html+='<div class="variant">';
+      html+='<b>Journey option '+(index+1)+'</b>';
+
+      if(variant.headsign){
+        html+='<div class="small">Destination: '+escapeHTML(variant.headsign)+'</div>';
+      }
+
+      html+='<div style="margin-top:10px"><b>Stops on your journey</b></div>';
+
+      (variant.stops||[]).forEach(stop=>{
+        html+='<div class="stop">'+escapeHTML(stop.name)+'</div>';
+      });
+
+      html+='</div>';
+    });
+
+    html+='</div>';
+  });
+
+  html+='</div>';
+  resultsBox.innerHTML=html;
 }
 </script>
 
