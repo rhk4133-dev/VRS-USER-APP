@@ -91,7 +91,53 @@ button{
 }
 .small{font-size:12px;color:var(--muted);margin-top:9px}
 #results{margin-top:20px}
-iframe{display:none;width:0;height:0;border:0}
+.bus-card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+  margin:12px 0;
+}
+.bus-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.bus-number{
+  background:#eaf2ff;
+  color:var(--blue);
+  padding:7px 11px;
+  border-radius:8px;
+  font-weight:800;
+}
+.live{
+  color:#078443;
+  font-size:12px;
+  font-weight:800;
+}
+.condition{
+  display:inline-block;
+  margin-top:12px;
+  padding:8px 12px;
+  border-radius:8px;
+  background:#eef2f7;
+  font-size:13px;
+  font-weight:800;
+}
+.location-link{
+  display:inline-block;
+  color:var(--blue);
+  font-size:14px;
+  font-weight:700;
+  margin-top:12px;
+  text-decoration:none;
+}
+.bus-detail{
+  font-size:14px;
+  margin-top:9px;
+  color:#344054;
+}
 </style>
 </head>
 
@@ -118,13 +164,16 @@ iframe{display:none;width:0;height:0;border:0}
   </button>
 
   <div class="status" id="engineStatus">Connecting to BMTC database...</div>
+  <div class="status" id="firebaseStatus">Connecting to live bus service...</div>
 </div>
 
 <div id="results"></div>
 
 </main>
 
-<iframe id="bmtcEngine" src="./bmtc.html" title="BMTC data engine"></iframe>
+<iframe id="bmtcEngine" src="./bmtc.html"
+title="BMTC data engine"
+style="display:none;width:0;height:0;border:0"></iframe>
 
 <script>
 "use strict";
@@ -132,16 +181,25 @@ iframe{display:none;width:0;height:0;border:0}
 const engine=document.getElementById("bmtcEngine");
 const statusBox=document.getElementById("engineStatus");
 const resultsBox=document.getElementById("results");
+const firebaseStatus=document.getElementById("firebaseStatus");
 
 let databaseReady=false;
 let requestNumber=0;
 let pendingRequest=null;
+let activeTrips=[];
+let lastSearchData=null;
 
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,c=>({
     "&":"&amp;","<":"&lt;",">":"&gt;",
     '"':"&quot;","'":"&#39;"
   })[c]);
+}
+
+function normalize(value){
+  return String(value??"")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g,"");
 }
 
 window.addEventListener("message",function(event){
@@ -181,7 +239,7 @@ function searchBuses(){
     return;
   }
 
-  if(start.toLowerCase()===end.toLowerCase()){
+  if(normalize(start)===normalize(end)){
     alert("Starting stop and destination cannot be the same.");
     return;
   }
@@ -193,9 +251,10 @@ function searchBuses(){
 
   requestNumber++;
   pendingRequest=requestNumber;
+  lastSearchData=null;
 
   resultsBox.innerHTML=
-    '<div class="card empty">Searching BMTC routes...</div>';
+    '<div class="card empty">Searching BMTC routes and active buses...</div>';
 
   engine.contentWindow.postMessage({
     type:"VRS_BMTC_SEARCH",
@@ -213,55 +272,214 @@ function displayResults(data){
 
   if(!data.startFound){
     resultsBox.innerHTML=
-      '<div class="card empty">Starting bus stop not found.<br>'+
-      'Try another BMTC stop name.</div>';
+      '<div class="card empty">Starting bus stop not found.<br>Try another BMTC stop name.</div>';
     return;
   }
 
   if(!data.endFound){
     resultsBox.innerHTML=
-      '<div class="card empty">Destination bus stop not found.<br>'+
-      'Try another BMTC stop name.</div>';
+      '<div class="card empty">Destination bus stop not found.<br>Try another BMTC stop name.</div>';
     return;
   }
 
-  if(!data.routes||data.routes.length===0){
-    resultsBox.innerHTML=
-      '<div class="card empty">No direct BMTC route found for these stops.</div>';
-    return;
-  }
+  lastSearchData=data;
 
-  let html='<div class="card"><div class="card-title">'+
-    data.routes.length+' matching BMTC route(s)</div>';
+  let html="";
 
-  data.routes.forEach(route=>{
-    html+='<div class="result-card">';
-    html+='<span class="route-number">Route '+escapeHTML(route.number)+'</span>';
-    html+='<div class="route-name">'+escapeHTML(route.name)+'</div>';
+  if(data.routes && data.routes.length){
+    html+='<div class="card"><div class="card-title">'+
+      data.routes.length+' matching BMTC route(s)</div>';
 
-    (route.variants||[]).forEach((variant,index)=>{
-      html+='<div class="variant">';
-      html+='<b>Journey option '+(index+1)+'</b>';
+    data.routes.forEach(route=>{
+      html+='<div class="result-card">';
+      html+='<span class="route-number">Route '+escapeHTML(route.number)+'</span>';
+      html+='<div class="route-name">'+escapeHTML(route.name)+'</div>';
 
-      if(variant.headsign){
-        html+='<div class="small">Destination: '+escapeHTML(variant.headsign)+'</div>';
-      }
+      (route.variants||[]).forEach((variant,index)=>{
+        html+='<div class="variant">';
+        html+='<b>Journey option '+(index+1)+'</b>';
 
-      html+='<div style="margin-top:10px"><b>Stops on your journey</b></div>';
+        if(variant.headsign){
+          html+='<div class="small">Destination: '+escapeHTML(variant.headsign)+'</div>';
+        }
 
-      (variant.stops||[]).forEach(stop=>{
-        html+='<div class="stop">'+escapeHTML(stop.name)+'</div>';
+        html+='<div style="margin-top:10px"><b>Stops on your journey</b></div>';
+
+        (variant.stops||[]).forEach(stop=>{
+          html+='<div class="stop">'+escapeHTML(stop.name)+'</div>';
+        });
+
+        html+='</div>';
       });
 
       html+='</div>';
     });
 
     html+='</div>';
-  });
+  }
+
+  resultsBox.innerHTML=html;
+  renderLiveBuses();
+}
+
+function getTripStops(trip){
+  if(!Array.isArray(trip.stops))return [];
+
+  return trip.stops.map(stop=>{
+    if(typeof stop==="string")return stop;
+
+    if(stop && typeof stop==="object"){
+      return stop.name || stop.stopName || stop.stop_name || "";
+    }
+
+    return "";
+  }).filter(Boolean);
+}
+
+function tripMatchesJourney(trip,start,end){
+  if(String(trip.tripStatus||"").toLowerCase()!=="active")return false;
+
+  const stops=getTripStops(trip).map(normalize);
+  const startIndex=stops.indexOf(normalize(start));
+  const endIndex=stops.indexOf(normalize(end));
+
+  return startIndex!==-1 &&
+         endIndex!==-1 &&
+         startIndex<endIndex;
+}
+
+function renderLiveBuses(){
+  if(!lastSearchData)return;
+
+  const start=document.getElementById("from").value.trim();
+  const end=document.getElementById("to").value.trim();
+
+  const matching=activeTrips.filter(trip=>
+    tripMatchesJourney(trip,start,end)
+  );
+
+  let html='<div class="card">';
+  html+='<div class="card-title">Live buses for your journey</div>';
+
+  if(matching.length===0){
+    html+='<div class="empty">No active VRS buses are currently serving both selected stops.<br><br>BMTC route results are shown above. Check again later.</div>';
+  }else{
+    html+='<div class="small">'+matching.length+' active bus(es) found</div>';
+
+    matching.forEach(trip=>{
+      const condition=trip.busCondition || trip.condition || "Not reported";
+      const lat=Number(trip.latitude);
+      const lon=Number(trip.longitude);
+      const hasLocation=Number.isFinite(lat) &&
+                        Number.isFinite(lon) &&
+                        (lat!==0 || lon!==0);
+
+      html+='<div class="bus-card">';
+
+      html+='<div class="bus-top">';
+      html+='<span class="bus-number">Route '+escapeHTML(trip.number||trip.routeId||"Unknown")+'</span>';
+      html+='<span class="live">● LIVE TRIP</span>';
+      html+='</div>';
+
+      html+='<div class="bus-detail"><b>Driver ID:</b> '+
+        escapeHTML(trip.driverId||"Not available")+'</div>';
+
+      html+='<div class="bus-detail"><b>Route:</b> '+
+        escapeHTML(trip.start||"")+' → '+escapeHTML(trip.end||"")+'</div>';
+
+      html+='<div class="condition">Bus condition: '+
+        escapeHTML(condition)+'</div>';
+
+      if(hasLocation){
+        const mapUrl="https://www.google.com/maps?q="+lat+","+lon;
+        html+='<div><a class="location-link" target="_blank" rel="noopener" href="'+
+          escapeHTML(mapUrl)+'">View current bus location ↗</a></div>';
+      }else{
+        html+='<div class="small">Waiting for bus GPS location...</div>';
+      }
+
+      html+='<div class="small">Bus information updates automatically when the driver sends new data.</div>';
+      html+='</div>';
+    });
+  }
 
   html+='</div>';
-  resultsBox.innerHTML=html;
+
+  const oldLive=document.getElementById("liveBusResults");
+  if(oldLive)oldLive.remove();
+
+  const section=document.createElement("div");
+  section.id="liveBusResults";
+  section.innerHTML=html;
+  resultsBox.appendChild(section);
 }
+</script>
+
+<script type="module">
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  onSnapshot
+} from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDSgbo8Cr50r_7tPIy0O9D9v6_CxIcQiE",
+  authDomain: "github-321ee.firebaseapp.com",
+  projectId: "github-321ee",
+  storageBucket: "github-321ee.firebasestorage.app",
+  messagingSenderId: "38031092291",
+  appId: "1:38031092291:web:80aa166a3e43b593f042f6"
+};
+
+try{
+  const app=initializeApp(firebaseConfig);
+  const db=getFirestore(app);
+
+  onSnapshot(
+    collection(db,"activeTrips"),
+    snapshot=>{
+      window.activeTrips=snapshot.docs.map(doc=>({
+        id:doc.id,
+        ...doc.data()
+      }));
+
+      // Make data available to the main passenger page
+      window.dispatchEvent(new CustomEvent("VRS_ACTIVE_TRIPS_UPDATED",{
+        detail:window.activeTrips
+      }));
+
+      document.getElementById("firebaseStatus").textContent=
+        "Live bus service connected • "+window.activeTrips.length+" trip document(s)";
+
+    },
+    error=>{
+      console.error("Firestore error:",error);
+      document.getElementById("firebaseStatus").textContent=
+        "Live bus connection failed: "+error.message;
+    }
+  );
+
+}catch(error){
+  console.error(error);
+  document.getElementById("firebaseStatus").textContent=
+    "Firebase setup error: "+error.message;
+}
+</script>
+
+<script>
+window.activeTrips=[];
+
+window.addEventListener("VRS_ACTIVE_TRIPS_UPDATED",function(event){
+  activeTrips=event.detail||[];
+
+  if(lastSearchData){
+    renderLiveBuses();
+  }
+});
 </script>
 
 </body>
