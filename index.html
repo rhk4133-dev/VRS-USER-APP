@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -162,9 +161,9 @@ header{height:52px;display:flex;align-items:center;padding:0 16px;border-bottom:
 
 <iframe id="bmtcFrame" src="bmtc.html" title="BMTC engine" style="position:absolute;width:1px;height:1px;left:-9999px;border:0"></iframe>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
+
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
@@ -251,23 +250,62 @@ function timestampMillis(value){
 }
 
 /*
- A bus is live only when locationUpdatedAt exists
- and its GPS update is no older than 90 seconds.
+ TEST MODE:
+ Reads testLatitude/testLongitude.
+
+ REAL MODE:
+ Reads latitude/longitude.
+
+ These two coordinate sets are never mixed.
+*/
+
+function getLiveLocation(trip){
+
+ const testMode=trip.locationMode==="test";
+
+ const latitude=testMode
+  ?trip.testLatitude
+  :trip.latitude;
+
+ const longitude=testMode
+  ?trip.testLongitude
+  :trip.longitude;
+
+ const updatedAt=testMode
+  ?trip.testLocationUpdatedAt
+  :trip.locationUpdatedAt;
+
+ const lat=Number(latitude);
+ const lon=Number(longitude);
+
+ if(latitude===null||latitude===undefined)return null;
+ if(longitude===null||longitude===undefined)return null;
+
+ if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+ if(lat < -90 || lat > 90 || lon < -180 || lon > 180)return null;
+
+ return {
+  lat:lat,
+  lon:lon,
+  updatedAt:updatedAt,
+  mode:testMode?"test":"real"
+ };
+}
+
+/*
+ A bus is live only when the selected location
+ has a recent update.
+
+ Test Mode checks testLocationUpdatedAt.
+ Real Mode checks locationUpdatedAt.
 */
 
 function hasFreshGPS(trip){
 
- const lat=Number(trip.latitude);
- const lon=Number(trip.longitude);
+ const location=getLiveLocation(trip);
+ if(!location)return false;
 
- if(trip.latitude===null||trip.latitude===undefined)return false;
- if(trip.longitude===null||trip.longitude===undefined)return false;
-
- if(!Number.isFinite(lat)||!Number.isFinite(lon))return false;
- if(lat < -90 || lat > 90 || lon < -180 || lon > 180)return false;
-
- const gpsTime=timestampMillis(trip.locationUpdatedAt);
-
+ const gpsTime=timestampMillis(location.updatedAt);
  if(!gpsTime)return false;
 
  const age=Date.now()-gpsTime;
@@ -344,7 +382,7 @@ function showSuggestions(data){
    if(activeInput===$("startInput"))$("endInput").focus();
   });
 
-  box.appendChild(button);
+  box.append(button);
  });
 
  box.style.display="block";
@@ -435,7 +473,7 @@ function renderRecent(){
    setStatus("Journey selected. Press Search Buses.");
   });
 
-  list.appendChild(button);
+  list.append(button);
  });
 }
 
@@ -476,7 +514,7 @@ function getJourneyIndexes(trip){
 
 function getCondition(trip){
 
- const value=String(trip.busCondition||trip.condition||"").toLowerCase();
+ const value=String(trip.busCondition||trip.condition||trip.conditionResponse||"").toLowerCase();
 
  if(value.includes("empty"))return "Empty";
  if(value.includes("standing"))return "Standing";
@@ -489,17 +527,14 @@ function getCondition(trip){
 
 function isEligibleBus(trip){
 
- // 1. Must be actively operating.
  if(String(trip.tripStatus||"").toLowerCase()!=="active"){
   return false;
  }
 
- // 2. Must have fresh, valid GPS coordinates.
  if(!hasFreshGPS(trip)){
   return false;
  }
 
- // 3. Must travel through the selected stops in order.
  const {from,to}=getJourneyIndexes(trip);
 
  if(from<0||to<=from){
@@ -519,7 +554,6 @@ function refreshBuses(){
   matchingTrips.map(t=>t.tripId||t.id)
  );
 
- // Remove old markers immediately.
  Object.keys(markers).forEach(id=>{
   if(!availableIds.has(id)){
    if(map)map.removeLayer(markers[id]);
@@ -581,17 +615,18 @@ function makeBusIcon(trip){
  });
 }
 
+/* UPDATED: marker uses the correct GPS or test coordinates */
+
 function updateMarker(trip){
 
  if(!map)return;
 
  const id=trip.tripId||trip.id;
- const lat=Number(trip.latitude);
- const lon=Number(trip.longitude);
+ const location=getLiveLocation(trip);
 
- if(!id||!hasFreshGPS(trip))return;
+ if(!id||!location||!hasFreshGPS(trip))return;
 
- const position=[lat,lon];
+ const position=[location.lat,location.lon];
 
  if(markers[id]){
   markers[id].setLatLng(position);
@@ -669,16 +704,19 @@ function getETA(trip){
   return null;
  }
 
- const lat=Number(trip.latitude);
- const lon=Number(trip.longitude);
+ const location=getLiveLocation(trip);
+ if(!location)return null;
 
- const km=distanceKm(lat,lon,target.lat,target.lon);
+ const km=distanceKm(
+  location.lat,
+  location.lon,
+  target.lat,
+  target.lon
+ );
 
- // Straight-line estimate at an assumed average speed.
  return Math.max(1,Math.round(km/20*60));
 }
-
-/* ---------- BUS CARDS ---------- */
+ /* ---------- BUS CARDS ---------- */
 
 function renderBuses(){
 
@@ -699,7 +737,7 @@ function renderBuses(){
     Please check again later.
    </div>`;
 
-  $("mapStatus").textContent="No active buses sharing GPS on this journey";
+  $("mapStatus").textContent="No active buses sharing location on this journey";
   return;
  }
 
@@ -742,7 +780,12 @@ function renderBuses(){
   updateMarker(trip);
  });
 
- $("mapStatus").textContent=trips.length+" live VRS bus(es) with fresh GPS";
+ const testCount=trips.filter(t=>t.locationMode==="test").length;
+
+ $("mapStatus").textContent=
+  testCount
+   ?trips.length+" live bus(es) · "+testCount+" in Test Mode"
+   :trips.length+" live VRS bus(es) with fresh GPS";
 }
 
 function focusBus(trip){
@@ -753,12 +796,15 @@ function focusBus(trip){
 
  drawJourney(trip);
 
- const lat=Number(trip.latitude);
- const lon=Number(trip.longitude);
+ const location=getLiveLocation(trip);
 
- if(hasFreshGPS(trip)){
-  map.setView([lat,lon],15);
-  $("mapStatus").textContent="Live bus location";
+ if(location&&hasFreshGPS(trip)){
+  map.setView([location.lat,location.lon],15);
+
+  $("mapStatus").textContent=
+   location.mode==="test"
+    ?"Live simulated bus location"
+    :"Live bus location";
  }
 
  setTimeout(()=>map.invalidateSize(),150);
@@ -970,10 +1016,11 @@ onSnapshot(
 );
 
 /*
- Recheck GPS freshness every 10 seconds.
- This removes buses even if Firestore sends no new snapshot
- after the driver's GPS sharing stops.
+ Recheck location freshness every 10 seconds.
+ Test Mode uses testLocationUpdatedAt.
+ Real Mode uses locationUpdatedAt.
 */
+
 setInterval(()=>{
  if(searchValidated)refreshBuses();
 },10000);
@@ -982,5 +1029,4 @@ renderRecent();
 
 </script>
 </body>
-  </html>
-  
+</html>
