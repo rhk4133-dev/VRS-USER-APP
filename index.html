@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -161,14 +162,14 @@ header{height:52px;display:flex;align-items:center;padding:0 16px;border-bottom:
 </section>
 
 <iframe id="bmtcFrame" src="bmtc.html" title="BMTC engine" style="position:absolute;width:1px;height:1px;left:-9999px;border:0"></iframe>
- <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script type="module">
- import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey:"AIzaSyDSgbo8Cr50r_7_tPIy0O9D9v6_CxIcQiE",
+ apiKey:"AIzaSyDSGfbo8Cr50r_7_tPIy0O9D9v6_CxIcQiE",
  authDomain:"github-321ee.firebaseapp.com",
  projectId:"github-321ee",
  storageBucket:"github-321ee.firebasestorage.app",
@@ -180,7 +181,7 @@ const db=getFirestore(initializeApp(firebaseConfig));
 const $=id=>document.getElementById(id);
 const clean=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ");
 
-const GPS_MAX_AGE=90*1000;
+const GPS_MAX_AGE=90000;
 
 let allTrips=[];
 let matchingTrips=[];
@@ -201,7 +202,7 @@ let startMarker=null;
 let endMarker=null;
 let selectedTripId=null;
 
-/* ---------- BASIC HELPERS ---------- */
+/* BASIC HELPERS */
 
 function setStatus(message){
  $("searchStatus").textContent=message;
@@ -225,86 +226,42 @@ function hideSuggestions(){
 }
 
 function timestampMillis(value){
-
  if(!value)return 0;
-
- if(typeof value.toMillis==="function"){
-  return value.toMillis();
- }
-
- if(value instanceof Date){
-  return value.getTime();
- }
-
- if(typeof value==="number"){
-  return value<100000000000?value*1000:value;
- }
-
+ if(typeof value.toMillis==="function")return value.toMillis();
+ if(value instanceof Date)return value.getTime();
+ if(typeof value==="number")return value<100000000000?value*1000:value;
  if(typeof value==="string"){
   const parsed=Date.parse(value);
   return Number.isFinite(parsed)?parsed:0;
  }
-
- if(typeof value.seconds==="number"){
-  return value.seconds*1000;
- }
-
+ if(typeof value.seconds==="number")return value.seconds*1000;
  return 0;
 }
 
-/*
- TEST MODE:
- Reads testLatitude/testLongitude.
-
- REAL MODE:
- Reads latitude/longitude.
-
- These two coordinate sets are never mixed.
-*/
+/* LIVE GPS DATA */
 
 function getLiveLocation(trip){
-
  const testMode=trip.locationMode==="test";
 
- const latitude=testMode
-  ?trip.testLatitude
-  :trip.latitude;
-
- const longitude=testMode
-  ?trip.testLongitude
-  :trip.longitude;
-
- const updatedAt=testMode
-  ?trip.testLocationUpdatedAt
-  :trip.locationUpdatedAt;
+ const latitude=testMode?trip.testLatitude:trip.latitude;
+ const longitude=testMode?trip.testLongitude:trip.longitude;
+ const updatedAt=testMode?trip.testLocationUpdatedAt:trip.locationUpdatedAt;
 
  const lat=Number(latitude);
  const lon=Number(longitude);
 
  if(latitude===null||latitude===undefined)return null;
  if(longitude===null||longitude===undefined)return null;
-
  if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
- if(lat < -90 || lat > 90 || lon < -180 || lon > 180)return null;
+ if(lat < -90||lat > 90||lon < -180||lon > 180)return null;
 
  return {
-  lat:lat,
-  lon:lon,
-  updatedAt:updatedAt,
+  lat,lon,updatedAt,
   mode:testMode?"test":"real"
  };
 }
 
-/*
- A bus is live only when the selected location
- has a recent update.
-
- Test Mode checks testLocationUpdatedAt.
- Real Mode checks locationUpdatedAt.
-*/
-
 function hasFreshGPS(trip){
-
  const location=getLiveLocation(trip);
  if(!location)return false;
 
@@ -312,17 +269,14 @@ function hasFreshGPS(trip){
  if(!gpsTime)return false;
 
  const age=Date.now()-gpsTime;
-
  return age>=-30000&&age<=GPS_MAX_AGE;
 }
 
-/* ---------- BMTC SUGGESTIONS ---------- */
+/* BMTC SUGGESTIONS */
 
 function askSuggestions(input,box){
-
  activeInput=input;
  clearTimeout(suggestionTimer);
-
  box.innerHTML="";
  box.style.display="none";
 
@@ -330,7 +284,6 @@ function askSuggestions(input,box){
  if(query.length<2)return;
 
  suggestionTimer=setTimeout(()=>{
-
   const frame=$("bmtcFrame");
   if(!frame.contentWindow)return;
 
@@ -340,14 +293,12 @@ function askSuggestions(input,box){
   frame.contentWindow.postMessage({
    type:"VRS_BMTC_SUGGEST",
    requestId:id,
-   query:query
+   query
   },location.origin);
-
  },180);
 }
 
 function showSuggestions(data){
-
  if(!activeInput)return;
 
  const box=activeInput===$("startInput")
@@ -356,7 +307,6 @@ function showSuggestions(data){
  if(String(data.requestId)!==box.dataset.requestId)return;
 
  box.innerHTML="";
-
  const items=Array.isArray(data.suggestions)?data.suggestions:[];
 
  if(!items.length){
@@ -365,7 +315,6 @@ function showSuggestions(data){
  }
 
  items.forEach(item=>{
-
   const button=document.createElement("button");
   button.type="button";
   button.className="suggestion-item";
@@ -417,7 +366,7 @@ $("endInput").addEventListener("keydown",event=>{
  }
 });
 
-/* ---------- RECENT SEARCHES ---------- */
+/* RECENT SEARCHES */
 
 function getRecent(){
  try{
@@ -427,26 +376,9 @@ function getRecent(){
  }
 }
 
-function saveRecent(){
-
- let items=getRecent();
-
- items=items.filter(x=>
-  clean(x.start)!==clean(selectedStart)||
-  clean(x.end)!==clean(selectedEnd)
- );
-
- items.unshift({start:selectedStart,end:selectedEnd});
-
- localStorage.setItem("vrsRecentSearches",JSON.stringify(items.slice(0,8)));
- renderRecent();
-}
-
 function renderRecent(){
-
  const list=$("recentList");
  list.innerHTML="";
-
  const items=getRecent();
 
  if(!items.length){
@@ -455,7 +387,6 @@ function renderRecent(){
  }
 
  items.forEach(item=>{
-
   const button=document.createElement("button");
   button.className="recent-item";
   button.type="button";
@@ -480,14 +411,12 @@ function renderRecent(){
  });
 }
 
-/* ---------- DRIVER TRIP STOPS ---------- */
+/* DRIVER TRIP STOPS */
 
 function getStops(trip){
-
  if(!Array.isArray(trip.stops))return [];
 
  return trip.stops.map(s=>{
-
   if(typeof s==="string"){
    return {name:s,lat:NaN,lon:NaN};
   }
@@ -501,7 +430,6 @@ function getStops(trip){
 }
 
 function getJourneyIndexes(trip){
-
  const stops=getStops(trip);
 
  const from=stops.findIndex(s=>
@@ -516,8 +444,9 @@ function getJourneyIndexes(trip){
 }
 
 function getCondition(trip){
-
- const value=String(trip.busCondition||trip.condition||trip.conditionResponse||"").toLowerCase();
+ const value=String(
+  trip.busCondition||trip.condition||trip.conditionResponse||""
+ ).toLowerCase();
 
  if(value.includes("empty"))return "Empty";
  if(value.includes("standing"))return "Standing";
@@ -526,60 +455,17 @@ function getCondition(trip){
  return "Not reported";
 }
 
-/* ---------- STRICT ACTIVE BUS FILTER ---------- */
-
 function isEligibleBus(trip){
-
- if(String(trip.tripStatus||"").toLowerCase()!=="active"){
-  return false;
- }
-
- if(!hasFreshGPS(trip)){
-  return false;
- }
+ if(String(trip.tripStatus||"").toLowerCase()!=="active")return false;
+ if(!hasFreshGPS(trip))return false;
 
  const {from,to}=getJourneyIndexes(trip);
-
- if(from<0||to<=from){
-  return false;
- }
-
- return true;
+ return from>=0&&to>from;
 }
 
-function refreshBuses(){
-
- if(!searchValidated)return;
-
- matchingTrips=allTrips.filter(isEligibleBus);
-
- const availableIds=new Set(
-  matchingTrips.map(t=>t.tripId||t.id)
- );
-
- Object.keys(markers).forEach(id=>{
-  if(!availableIds.has(id)){
-   if(map)map.removeLayer(markers[id]);
-   if(markerAnimations[id]){
-    cancelAnimationFrame(markerAnimations[id]);
-    delete markerAnimations[id];
-   }
-   delete markerTargets[id];
-   delete markers[id];
-  }
- });
-
- if(selectedTripId&&!availableIds.has(selectedTripId)){
-  selectedTripId=null;
- }
-
- renderBuses();
-}
-
-/* ---------- MAP ---------- */
+/* MAP */
 
 function ensureMap(){
-
  if(map){
   setTimeout(()=>map.invalidateSize(),200);
   return;
@@ -601,7 +487,6 @@ function ensureMap(){
 }
 
 function makeBusIcon(trip,angle=0){
-
  const label=String(trip.number||trip.routeId||"VRS");
 
  return L.divIcon({
@@ -626,33 +511,47 @@ function makeBusIcon(trip,angle=0){
 function getBearing(a,b){
  const rad=n=>n*Math.PI/180;
  const deg=n=>n*180/Math.PI;
- const lat1=rad(a.lat),lat2=rad(b.lat),dLon=rad(b.lon-a.lon);
+
+ const lat1=rad(a.lat);
+ const lat2=rad(b.lat);
+ const dLon=rad(b.lon-a.lon);
+
  const y=Math.sin(dLon)*Math.cos(lat2);
  const x=Math.cos(lat1)*Math.sin(lat2)-
   Math.sin(lat1)*Math.cos(lat2)*Math.cos(dLon);
+
  return (deg(Math.atan2(y,x))+360)%360;
 }
 
-/* Smoothly animate the marker between Firestore GPS updates. */
-function updateMarker(trip){
+/*
+ Keep one animation per bus.
+ A new Firestore GPS update cancels the previous animation
+ and starts a new animation from the marker's current position.
+*/
 
+function updateMarker(trip){
  if(!map)return;
 
  const id=trip.tripId||trip.id;
  const location=getLiveLocation(trip);
-  if(!id||!location||!hasFreshGPS(trip))return;
+
+ if(!id||!location||!hasFreshGPS(trip))return;
 
  const target={lat:location.lat,lon:location.lon};
 
  if(!markers[id]){
   markers[id]=L.marker([target.lat,target.lon],{
    icon:makeBusIcon(trip,0),
-   title:"Live BMTC bus",
+   title:"Live VRS bus",
    zIndexOffset:1000
   }).addTo(map);
+
   markerTargets[id]=target;
   return;
  }
+
+ const marker=markers[id];
+ const current=marker.getLatLng();
 
  const oldTarget=markerTargets[id];
 
@@ -669,15 +568,13 @@ function updateMarker(trip){
   delete markerAnimations[id];
  }
 
- const marker=markers[id];
- const current=marker.getLatLng();
  const from={lat:current.lat,lon:current.lng};
  const bearing=getBearing(from,target);
 
  marker.setIcon(makeBusIcon(trip,bearing));
 
  const started=performance.now();
- const duration=location.mode==="test"?850:2400;
+ const duration=location.mode==="test"?850:1800;
 
  function animate(now){
   const progress=Math.min(1,(now-started)/duration);
@@ -699,8 +596,53 @@ function updateMarker(trip){
  markerAnimations[id]=requestAnimationFrame(animate);
 }
 
-function drawJourney(trip){
+/* REMOVE OLD OR ENDED BUS MARKERS */
 
+function removeMarker(id){
+ if(markers[id]&&map){
+  map.removeLayer(markers[id]);
+ }
+
+ if(markerAnimations[id]){
+  cancelAnimationFrame(markerAnimations[id]);
+ }
+
+ delete markers[id];
+ delete markerAnimations[id];
+ delete markerTargets[id];
+}
+
+/*
+ Update markers directly from every Firestore snapshot.
+ This is separate from rendering the bus cards.
+*/
+
+function syncAllMarkers(){
+ if(!map)return;
+
+ const validIds=new Set();
+
+ allTrips.forEach(trip=>{
+  const id=trip.tripId||trip.id;
+
+  if(!id)return;
+
+  if(isEligibleBus(trip)){
+   validIds.add(id);
+   updateMarker(trip);
+  }
+ });
+
+ Object.keys(markers).forEach(id=>{
+  if(!validIds.has(id)){
+   removeMarker(id);
+  }
+ });
+}
+
+/* JOURNEY ROUTE */
+
+function drawJourney(trip){
  if(!map)return;
 
  if(routeLine)map.removeLayer(routeLine);
@@ -708,7 +650,6 @@ function drawJourney(trip){
  if(endMarker)map.removeLayer(endMarker);
 
  const {stops,from,to}=getJourneyIndexes(trip);
-
  if(from<0||to<0)return;
 
  const points=stops.slice(from,to+1)
@@ -726,24 +667,26 @@ function drawJourney(trip){
 
  if(Number.isFinite(a.lat)&&Number.isFinite(a.lon)){
   startMarker=L.circleMarker([a.lat,a.lon],{
-   radius:7,color:"#fff",weight:3,fillColor:"#15965a",fillOpacity:1
+   radius:7,color:"#fff",weight:3,
+   fillColor:"#15965a",fillOpacity:1
   }).addTo(map).bindPopup("Start: "+escapeHTML(selectedStart));
  }
 
  if(Number.isFinite(b.lat)&&Number.isFinite(b.lon)){
   endMarker=L.circleMarker([b.lat,b.lon],{
-   radius:7,color:"#fff",weight:3,fillColor:"#ed7918",fillOpacity:1
+   radius:7,color:"#fff",weight:3,
+   fillColor:"#ed7918",fillOpacity:1
   }).addTo(map).bindPopup("Destination: "+escapeHTML(selectedEnd));
  }
 
  if(points.length)map.fitBounds(points,{padding:[35,35]});
 }
 
-/* ---------- ETA ---------- */
+/* ETA */
 
 function distanceKm(a,b,c,d){
-
  const rad=n=>n*Math.PI/180;
+
  const dLat=rad(c-a);
  const dLon=rad(d-b);
 
@@ -754,7 +697,6 @@ function distanceKm(a,b,c,d){
 }
 
 function getETA(trip){
-
  const {stops,from}=getJourneyIndexes(trip);
  if(from<0)return null;
 
@@ -768,18 +710,15 @@ function getETA(trip){
  if(!location)return null;
 
  const km=distanceKm(
-  location.lat,
-  location.lon,
-  target.lat,
-  target.lon
+  location.lat,location.lon,target.lat,target.lon
  );
 
  return Math.max(1,Math.round(km/20*60));
 }
- /* ---------- BUS CARDS ---------- */
+
+/* BUS CARDS */
 
 function renderBuses(){
-
  const list=$("busList");
  list.innerHTML="";
 
@@ -788,7 +727,6 @@ function renderBuses(){
  );
 
  if(!trips.length){
-
   list.innerHTML=`
    <div class="empty-state">
     <div class="empty-icon">🚌</div>
@@ -802,7 +740,6 @@ function renderBuses(){
  }
 
  trips.forEach(trip=>{
-
   const id=trip.tripId||trip.id;
   const condition=getCondition(trip);
   const eta=getETA(trip);
@@ -837,19 +774,45 @@ function renderBuses(){
   });
 
   list.appendChild(card);
-  updateMarker(trip);
  });
 
  const testCount=trips.filter(t=>t.locationMode==="test").length;
 
- $("mapStatus").textContent=
-  testCount
-   ?trips.length+" live bus(es) · "+testCount+" in Test Mode"
-   :trips.length+" live VRS bus(es) with fresh GPS";
+ $("mapStatus").textContent=testCount
+  ?trips.length+" live bus(es) · "+testCount+" in Test Mode"
+  :trips.length+" live VRS bus(es) with fresh GPS";
+}
+
+/* REFRESH BUS DATA */
+
+function refreshBuses(){
+ if(!searchValidated)return;
+
+ matchingTrips=allTrips.filter(isEligibleBus);
+
+ const availableIds=new Set(
+  matchingTrips.map(t=>t.tripId||t.id)
+ );
+
+ Object.keys(markers).forEach(id=>{
+  if(!availableIds.has(id)){
+   removeMarker(id);
+  }
+ });
+
+ if(selectedTripId&&!availableIds.has(selectedTripId)){
+  selectedTripId=null;
+ }
+
+ /*
+  Update markers first, independently of card rendering.
+ */
+ syncAllMarkers();
+
+ renderBuses();
 }
 
 function focusBus(trip){
-
  if(!map)return;
 
  selectedTripId=trip.tripId||trip.id;
@@ -861,19 +824,17 @@ function focusBus(trip){
  if(location&&hasFreshGPS(trip)){
   map.setView([location.lat,location.lon],15);
 
-  $("mapStatus").textContent=
-   location.mode==="test"
-    ?"Live simulated bus location"
-    :"Live bus location";
+  $("mapStatus").textContent=location.mode==="test"
+   ?"Live simulated bus location"
+   :"Live bus location";
  }
 
  setTimeout(()=>map.invalidateSize(),150);
 }
 
-/* ---------- MAP VIEW SWITCH ---------- */
+/* MAP VIEW SWITCH */
 
 function toggleMap(){
-
  const section=$("mapSection");
  const full=section.classList.toggle("full-map");
 
@@ -889,7 +850,6 @@ $("mapToggle").addEventListener("click",toggleMap);
 $("mapBack").addEventListener("click",toggleMap);
 
 $("recenterBtn").addEventListener("click",()=>{
-
  if(!map)return;
 
  const trip=matchingTrips.find(t=>
@@ -909,12 +869,10 @@ function backToSearch(){
 $("backBtn").addEventListener("click",backToSearch);
 $("editBtn").addEventListener("click",backToSearch);
 
-/* ---------- FILTERS ---------- */
+/* FILTERS */
 
 document.querySelectorAll(".filter").forEach(button=>{
-
  button.addEventListener("click",()=>{
-
   selectedFilter=button.dataset.filter;
 
   document.querySelectorAll(".filter").forEach(b=>
@@ -925,10 +883,9 @@ document.querySelectorAll(".filter").forEach(button=>{
  });
 });
 
-/* ---------- SEARCH ---------- */
+/* SEARCH */
 
 function searchBuses(){
-
  const start=$("startInput").value.trim();
  const end=$("endInput").value.trim();
 
@@ -967,8 +924,8 @@ function searchBuses(){
  frame.contentWindow.postMessage({
   type:"VRS_BMTC_SEARCH",
   requestId:id,
-  start:start,
-  end:end
+  start,
+  end
  },location.origin);
 
  setTimeout(()=>{
@@ -982,10 +939,9 @@ function searchBuses(){
 
 $("searchBtn").addEventListener("click",searchBuses);
 
-/* ---------- BMTC ENGINE MESSAGES ---------- */
+/* BMTC ENGINE MESSAGES */
 
 window.addEventListener("message",event=>{
-
  if(event.origin!==location.origin)return;
 
  const data=event.data||{};
@@ -1001,7 +957,6 @@ window.addEventListener("message",event=>{
  }
 
  if(data.type==="VRS_BMTC_ERROR"){
-
   if(data.requestId&&data.requestId!==searchId)return;
 
   $("searchBtn").disabled=false;
@@ -1011,7 +966,6 @@ window.addEventListener("message",event=>{
  }
 
  if(data.type==="VRS_BMTC_RESULTS"){
-
   if(data.requestId!==searchId)return;
 
   $("searchBtn").disabled=false;
@@ -1032,12 +986,19 @@ window.addEventListener("message",event=>{
   searchValidated=true;
 
   let recent=getRecent();
+
   recent=recent.filter(x=>
    clean(x.start)!==clean(selectedStart)||
    clean(x.end)!==clean(selectedEnd)
   );
+
   recent.unshift({start:selectedStart,end:selectedEnd});
-  localStorage.setItem("vrsRecentSearches",JSON.stringify(recent.slice(0,8)));
+
+  localStorage.setItem(
+   "vrsRecentSearches",
+   JSON.stringify(recent.slice(0,8))
+  );
+
   renderRecent();
 
   $("journeySummary").textContent=selectedStart+" → "+selectedEnd;
@@ -1047,18 +1008,23 @@ window.addEventListener("message",event=>{
 
   setTimeout(()=>{
    if(map)map.invalidateSize();
+   syncAllMarkers();
   },250);
 
   refreshBuses();
  }
 });
 
-/* ---------- FIRESTORE LIVE LISTENER ---------- */
+/* FIRESTORE LIVE LISTENER */
 
 onSnapshot(
  collection(db,"activeTrips"),
- snapshot=>{
 
+ snapshot=>{
+  /*
+   Every Firestore change replaces the local trip data.
+   The listener remains active while the passenger stays on this page.
+  */
   allTrips=snapshot.docs.map(doc=>({
    id:doc.id,
    ...doc.data()
@@ -1068,21 +1034,27 @@ onSnapshot(
    refreshBuses();
   }
  },
+
  error=>{
   console.error("Firestore error:",error);
+
   $("mapStatus").textContent="Live bus data connection failed.";
-  if(!searchValidated)setStatus("Could not connect to Firestore.");
+
+  if(!searchValidated){
+   setStatus("Could not connect to Firestore.");
+  }
  }
 );
 
 /*
- Recheck location freshness every 10 seconds.
- Test Mode uses testLocationUpdatedAt.
- Real Mode uses locationUpdatedAt.
+ Check freshness every 10 seconds.
+ This removes buses whose GPS updates have stopped.
 */
 
 setInterval(()=>{
- if(searchValidated)refreshBuses();
+ if(searchValidated){
+  refreshBuses();
+ }
 },10000);
 
 renderRecent();
